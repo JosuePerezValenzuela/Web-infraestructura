@@ -1,0 +1,22 @@
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: .devcontainer/Dockerfile
+
+    volumes:
+     - ..:/workspaces/Web-infraestructura:cached
+     - pnpm-store:/home/node/.local/share/pnpm:cached
+
+    environment:
+      NODE_ENV: development
+      NEXT_TELEMETRY_DISABLED: 1
+
+    ports:
+      - "8000:8000"
+
+    # Mantener el container vivo para desarrollo
+    command: sleep infinity
+
+volumes:
+  pnpm-store:
