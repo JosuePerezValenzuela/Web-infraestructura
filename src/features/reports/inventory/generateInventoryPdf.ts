@@ -75,6 +75,8 @@ const CSS = {
 
   spacer: `flex:1; min-height:0;`,
 
+  sectionGap: `margin-top:12px;`,
+
   card: `border:1px solid #cbd5e1; border-radius:8px; overflow:hidden; flex-shrink:0;`,
 
   cardTitle: `background:#f1f5f9; padding:10px 16px; border-bottom:1px solid #cbd5e1;`,
@@ -237,15 +239,17 @@ function makeTableSectionHtml(title: string, cols: TableCol[], rowHtmls: string[
 /**
  * Construye páginas para una sección de tabla usando detección de overflow.
  *
- * Cada página contiene header + título de sección + tabla (con filas que entran) + footer.
+ * Si se pasa `startPage`, intenta meter filas en esa página existente primero.
  * Cuando la tabla no cabe, las filas se parten justo en el límite de fila (nunca a la mitad).
  *
- * @param scope     - Tipo de entidad para el header
+ * @param headerData  - Datos del header
+ * @param scope       - Tipo de entidad para el header
  * @param sectionTitle - Título de la sección (ej: "2. Facultades")
- * @param cols      - Definición de columnas
- * @param rows      - Datos de las filas
- * @param pageOffset - Número de página donde empieza esta sección
- * @returns Array de elementos DIV, uno por página
+ * @param cols        - Definición de columnas
+ * @param rows        - Datos de las filas
+ * @param startPage   - Página existente donde intentar meter contenido primero (mutated)
+ * @param pageOffset  - Número de página donde empiezan las páginas NUEVAS
+ * @returns Array de elementos DIV (páginas nuevas) y la página inicial usada
  */
 function buildTablePages(
   headerData: HeaderData,
@@ -253,42 +257,40 @@ function buildTablePages(
   sectionTitle: string,
   cols: TableCol[],
   rows: TableRow[],
+  startPage: HTMLDivElement | null,
   pageOffset: number,
-): { pages: HTMLDivElement[]; totalUsed: number } {
-  if (rows.length === 0) return { pages: [], totalUsed: 0 };
+): { pages: HTMLDivElement[]; startPageUsed: boolean; totalNew: number } {
+  if (rows.length === 0) return { pages: [], startPageUsed: false, totalNew: 0 };
 
-  // Convertir filas a HTML una sola vez
   const allRowHtmls = makeTableRowsHtml(cols, rows);
-
-  // Template de la tabla SIN filas (solo thead)
   const tableTemplate = (rowHtmls: string[]) => makeTableSectionHtml(sectionTitle, cols, rowHtmls);
 
   const result: HTMLDivElement[] = [];
   let rowIdx = 0;
   let pageCount = 0;
 
-  while (rowIdx < allRowHtmls.length) {
-    pageCount++;
-    const shell = createPageShell(headerData, scope, pageOffset + pageCount, 999); // total se corrige después
-
-    // Empezamos con todas las filas restantes
-    const remainingCount = allRowHtmls.length - rowIdx;
+  /** Intenta meter filas en `shell`; devuelve cuántas entraron. */
+  function tryFitRows(shell: HTMLDivElement, fromIdx: number, addGap: boolean): number {
     const candidateRows: string[] = [];
+    const remaining = allRowHtmls.length - fromIdx;
 
-    // Agregamos filas de a una hasta detectar overflow
-    for (let i = 0; i < remainingCount; i++) {
-      candidateRows.push(allRowHtmls[rowIdx + i]);
+    for (let i = 0; i < remaining; i++) {
+      candidateRows.push(allRowHtmls[fromIdx + i]);
 
-      // Construir HTML de prueba con las filas actuales
       const testHtml = tableTemplate(candidateRows);
-
-      // Clonar el shell y agregar la tabla para medir
       const testEl = shell.cloneNode(true) as HTMLDivElement;
       const tempDiv = document.createElement("div");
       tempDiv.innerHTML = testHtml;
-      const tableEl = tempDiv.firstElementChild as HTMLElement;
+      let tableEl = tempDiv.firstElementChild as HTMLElement;
 
-      // Insertar contenido ANTES del spacer (así el spacer sigue empujando el footer)
+      // Si la página ya tiene contenido, envolver la tabla con margen superior
+      if (addGap) {
+        const wrapper = document.createElement("div");
+        wrapper.style.cssText = CSS.sectionGap;
+        wrapper.appendChild(tableEl);
+        tableEl = wrapper;
+      }
+
       const spacerEl = getSpacer(testEl);
       if (spacerEl) testEl.insertBefore(tableEl, spacerEl);
       testEl.style.position = "absolute";
@@ -297,35 +299,60 @@ function buildTablePages(
       document.body.appendChild(testEl);
 
       const overflows = testEl.scrollHeight > testEl.clientHeight;
-
       document.body.removeChild(testEl);
 
       if (overflows) {
-        // La última fila agregada no entra → la sacamos
         candidateRows.pop();
         break;
       }
     }
 
-    if (candidateRows.length === 0) {
-      // Ni una sola fila entra (caso extremo: una fila es más alta que la página)
-      candidateRows.push(allRowHtmls[rowIdx]);
+    if (candidateRows.length === 0 && fromIdx < allRowHtmls.length) {
+      candidateRows.push(allRowHtmls[fromIdx]);
     }
 
-    // Construir página definitiva con las filas que entraron
-    const finalShell = createPageShell(headerData, scope, pageOffset + pageCount, 0);
-    const finalHtml = tableTemplate(candidateRows);
-    const finalDiv = document.createElement("div");
-    finalDiv.innerHTML = finalHtml;
-    const finalTableEl = finalDiv.firstElementChild as HTMLElement;
-    const finalSpacer = getSpacer(finalShell);
-    if (finalSpacer) finalShell.insertBefore(finalTableEl, finalSpacer);
-    result.push(finalShell);
+    // Insertar las filas que entraron en el shell real
+    if (candidateRows.length > 0) {
+      const finalHtml = tableTemplate(candidateRows);
+      const finalDiv = document.createElement("div");
+      finalDiv.innerHTML = finalHtml;
+      let finalTableEl = finalDiv.firstElementChild as HTMLElement;
 
-    rowIdx += candidateRows.length;
+      if (addGap) {
+        const wrapper = document.createElement("div");
+        wrapper.style.cssText = CSS.sectionGap;
+        wrapper.appendChild(finalTableEl);
+        finalTableEl = wrapper;
+      }
+
+      const finalSpacer = getSpacer(shell);
+      if (finalSpacer) shell.insertBefore(finalTableEl, finalSpacer);
+    }
+
+    return candidateRows.length;
   }
 
-  return { pages: result, totalUsed: pageCount };
+  // --- Fase 1: intentar meter filas en startPage ---
+  if (startPage) {
+    const fitted = tryFitRows(startPage, rowIdx, true);
+    rowIdx += fitted;
+    if (rowIdx >= allRowHtmls.length) {
+      return { pages: [], startPageUsed: true, totalNew: 0 };
+    }
+  }
+
+  // --- Fase 2: páginas nuevas para lo que no entró ---
+  while (rowIdx < allRowHtmls.length) {
+    pageCount++;
+    const shell = createPageShell(headerData, scope, pageOffset + pageCount, 999);
+    // Primera página nueva de esta sección: sin gap (es el primer elemento)
+    // Páginas subsecuentes de la misma sección: tampoco necesitan gap entre ellas
+    const fitted = tryFitRows(shell, rowIdx, false);
+    result.push(shell);
+    rowIdx += fitted;
+  }
+
+  return { pages: result, startPageUsed: !!startPage, totalNew: pageCount };
 }
 
 // ================================================================
@@ -337,10 +364,11 @@ function buildTablePages(
  *
  * Estrategia:
  * 1. Obtiene los datos de la API
- * 2. Construye páginas UNA POR UNA con detección de overflow
- * 3. Cada sección (info, facultades, bloques, ambientes) arranca en una nueva hoja
+ * 2. Construye páginas con FLUJO CONTINUO (sin saltos de página forzados entre secciones)
+ * 3. Cada sección intenta llenar la página actual primero; si no cabe, overflow a nueva hoja
  * 4. Las tablas se parten JUSTO en el límite de una fila (nunca a la mitad)
- * 5. Captura cada página con html2canvas-pro y las compone en un solo PDF con jsPDF
+ * 5. Secciones consecutivas en la misma página tienen un margen de 12px entre ellas
+ * 6. Captura cada página con html2canvas-pro y las compone en un solo PDF con jsPDF
  */
 export async function generateInventoryPdf(
   scope: InventoryScope,
@@ -372,13 +400,13 @@ export async function generateInventoryPdf(
   const entityLabel = scope === "campus" ? "Campus" : scope === "facultad" ? "Facultad" : "Bloque";
 
   // ================================================================
-  // Construir TODAS las páginas primero (sin capturar)
+  // Construir TODAS las páginas con flujo continuo (sin saltos forzados)
   // ================================================================
   const allPages: HTMLDivElement[] = [];
 
   // --- Página 1: Info de la entidad ---
+  const page1 = createPageShell(headerData, scope, 1, 0);
   {
-    const shell = createPageShell(headerData, scope, 1, 0);
     const infoHtml = `
       <div style="${CSS.card}">
         <div style="${CSS.cardTitle}"><h3 style="font-size:13px; font-weight:600; color:#1e293b; margin:0;">1. ${entityLabel}</h3></div>
@@ -400,10 +428,10 @@ export async function generateInventoryPdf(
     `;
     const temp = document.createElement("div");
     temp.innerHTML = infoHtml;
-    const spacerEl = getSpacer(shell);
-    if (spacerEl) shell.insertBefore(temp.firstElementChild!, spacerEl);
-    allPages.push(shell);
+    const spacerEl = getSpacer(page1);
+    if (spacerEl) page1.insertBefore(temp.firstElementChild!, spacerEl);
   }
+  allPages.push(page1);
 
   // --- Preparar datos para tablas ---
   const facultades: FacultadDTO[] = data.campus?.facultades ?? [];
@@ -483,11 +511,28 @@ export async function generateInventoryPdf(
     });
   }
 
-  let pageNumber = 1;
+  // --- Flujo continuo: cada sección intenta llenar la página actual primero ---
+  let currentPage: HTMLDivElement | null = page1;
+
   for (const sec of tableSections) {
-    const { pages } = buildTablePages(headerData, scope, sec.title, sec.cols, sec.rows, pageNumber + 1);
+    const { pages, totalNew } = buildTablePages(
+      headerData,
+      scope,
+      sec.title,
+      sec.cols,
+      sec.rows,
+      currentPage,
+      allPages.length + 1,
+    );
+
+    // Si se crearon páginas nuevas, la última es la nueva currentPage.
+    // Si no, currentPage sigue siendo la misma (ya llena, la próxima sección
+    // intentará meter contenido y naturalmente overflowará).
+    if (totalNew > 0) {
+      currentPage = pages[pages.length - 1];
+    }
+
     allPages.push(...pages);
-    pageNumber += pages.length;
   }
 
   // ================================================================
