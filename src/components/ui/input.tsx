@@ -1,10 +1,24 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { Label } from "./label"
 
-function Input({ className, type, ...props }: React.ComponentProps<"input">) {
-  return (
+export interface InputProps extends React.ComponentProps<"input"> {
+  label?: string;
+  containerClassName?: string;
+}
+
+function Input({
+  className,
+  type,
+  label,
+  containerClassName,
+  id,
+  ...props
+}: InputProps) {
+  const inputElement = (
     <input
+      id={id}
       type={type}
       data-slot="input"
       className={cn(
@@ -16,6 +30,17 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
       {...props}
     />
   )
+
+  if (label) {
+    return (
+      <div className={cn("flex flex-col gap-1.5", containerClassName)}>
+        <Label htmlFor={id}>{label}</Label>
+        {inputElement}
+      </div>
+    )
+  }
+
+  return inputElement
 }
 
 export { Input }

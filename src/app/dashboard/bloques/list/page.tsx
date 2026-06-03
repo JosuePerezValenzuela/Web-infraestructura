@@ -798,43 +798,43 @@ async function loadBlocks() {
 
         {/* Fila 2: Pisos + Estado + Botones */}
         <div className="flex flex-wrap items-end gap-2">
-          <div className="w-20">
-            <Label htmlFor="pisos-min">Piso min</Label>
-            <Input
-              id="pisos-min"
-              type="number"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              min={0}
-              placeholder="Min"
-              aria-label="Pisos mínimos"
-              value={filters.pisosMin}
-              onChange={(event) => updateFilter("pisosMin", event.target.value)}
-            />
-          </div>
+          <Input
+            id="pisos-min"
+            label="Piso min"
+            containerClassName="w-24"
+            type="text"
+            inputMode="numeric"
+            placeholder="Min"
+            aria-label="Pisos mínimos"
+            value={filters.pisosMin}
+            onChange={(event) => {
+              const val = event.target.value.replace(/[^0-9-]/g, "");
+              updateFilter("pisosMin", val);
+            }}
+          />
 
-          <div className="w-20">
-            <Label htmlFor="pisos-max">Piso max</Label>
-            <Input
-              id="pisos-max"
-              type="number"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              min={0}
-              placeholder="Max"
-              aria-label="Pisos máximos"
-              value={filters.pisosMax}
-              onChange={(event) => updateFilter("pisosMax", event.target.value)}
-            />
-          </div>
+          <Input
+            id="pisos-max"
+            label="Piso max"
+            containerClassName="w-24"
+            type="text"
+            inputMode="numeric"
+            placeholder="Max"
+            aria-label="Pisos máximos"
+            value={filters.pisosMax}
+            onChange={(event) => {
+              const val = event.target.value.replace(/[^0-9-]/g, "");
+              updateFilter("pisosMax", val);
+            }}
+          />
 
-          <div className="w-[140px]">
-            <Label id="estado-filter-label">Estado</Label>
+          <div className="w-[140px] flex flex-col gap-1.5">
+            <Label id="estado-filter-label" htmlFor="estado-select">Estado</Label>
             <Select
               value={filters.activo || ALL_VALUE}
               onValueChange={(value) => updateFilter("activo", value === ALL_VALUE ? "" : value)}
             >
-              <SelectTrigger aria-labelledby="estado-filter-label" aria-label="Filtrar por estado" className="w-full">
+              <SelectTrigger id="estado-select" aria-labelledby="estado-filter-label" aria-label="Filtrar por estado" className="w-full">
                 <SelectValue placeholder="Todos" />
               </SelectTrigger>
               <SelectContent position="popper" sideOffset={4}>

@@ -159,6 +159,9 @@ type FilterOption = {
 };
 
 function EnvironmentListPageContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
   // Guardamos las filas que alimentaran la tabla principal.
 
   const [items, setItems] = useState<EnvironmentRow[]>([]);
@@ -176,8 +179,10 @@ function EnvironmentListPageContent() {
   const [total, setTotal] = useState<number | null>(null);
 
   // Almacenamos el take (registros por pagina) para la paginacion.
-
-  const [take, setTake] = useState(TAKE);
+  const [take, setTake] = useState(() => {
+    const limitParam = searchParams.get("limit");
+    return limitParam ? Number(limitParam) : TAKE;
+  });
 
   // Conservamos el texto que la persona escribe en el buscador.
 
@@ -188,8 +193,6 @@ function EnvironmentListPageContent() {
   const [appliedSearch, setAppliedSearch] = useState("");
 
   // Leer query params de la URL para inicializar filtros
-  const router = useRouter();
-  const searchParams = useSearchParams();
 
   const [filters, setFilters] = useState<FilterState>(() => {
     const tipoAmbienteId = searchParams.get("tipoAmbienteId") || "";
@@ -223,8 +226,20 @@ function EnvironmentListPageContent() {
     if (currentFilters.clases) params.set("clases", currentFilters.clases);
     if (currentFilters.pisoMin) params.set("pisoMin", currentFilters.pisoMin);
     if (currentFilters.pisoMax) params.set("pisoMax", currentFilters.pisoMax);
+    if (take) params.set("limit", String(take));
     const queryString = params.toString();
     router.push(queryString ? `?${queryString}` : "/dashboard/ambientes/list");
+  }, [router, take]);
+
+  // Callback para cuando la tabla calcula un nuevo take óptimo
+  const handleTakeChange = useCallback((nextTake: number) => {
+    setTake(nextTake);
+    setPage(1);
+    
+    const params = new URLSearchParams(window.location.search);
+    params.set("limit", String(nextTake));
+    params.set("page", "1");
+    router.push(`?${params.toString()}`);
   }, [router]);
 
   // Debounce para el search
@@ -619,9 +634,9 @@ function EnvironmentListPageContent() {
 
     params.set("page", String(page));
 
-    // Definimos la cantidad de elementos por pagina segun la HU (8).
+    // Definimos la cantidad de elementos por pagina segun el take dinamico.
 
-    params.set("limit", String(TAKE));
+    params.set("limit", String(take));
 
     // Adjuntamos el termino de busqueda solo cuando la persona lo solicito.
 
@@ -670,7 +685,7 @@ function EnvironmentListPageContent() {
     // Entregamos la cadena final para reutilizarla en la peticion principal.
 
     return params.toString();
-  }, [page, appliedSearch, appliedFilters]);
+  }, [page, take, appliedSearch, appliedFilters]);
 
   // Cada vez que cambia la query construida consultamos el backend para refrescar la tabla.
 
@@ -1110,7 +1125,7 @@ function EnvironmentListPageContent() {
       >
         {/* Fila 1: Buscador + Filtros principales */}
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="space-y-1.5">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="environment-search">Buscar por</Label>
             <Input
               id="environment-search"
@@ -1173,45 +1188,43 @@ function EnvironmentListPageContent() {
         {/* Fila 2: Filtros secundarios + Acciones */}
         <div className="flex flex-wrap items-end gap-2">
           {/* Piso Min */}
-          <div className="w-24 space-y-1.5">
-            <Label htmlFor="floor-min">Piso min</Label>
-            <Input
-              id="floor-min"
-              aria-label="Piso mínimo"
-              type="text"
-              inputMode="numeric"
-              placeholder="Min"
-              value={filters.pisoMin}
-              onChange={(event) => {
-                const val = event.target.value.replace(/[^0-9-]/g, "");
-                const newFilters = { ...filters, pisoMin: val };
-                setFilters(newFilters);
-                syncFiltersToUrl(newFilters, debouncedSearch);
-              }}
-            />
-          </div>
+          <Input
+            id="floor-min"
+            label="Piso min"
+            containerClassName="w-24"
+            aria-label="Piso mínimo"
+            type="text"
+            inputMode="numeric"
+            placeholder="Min"
+            value={filters.pisoMin}
+            onChange={(event) => {
+              const val = event.target.value.replace(/[^0-9-]/g, "");
+              const newFilters = { ...filters, pisoMin: val };
+              setFilters(newFilters);
+              syncFiltersToUrl(newFilters, debouncedSearch);
+            }}
+          />
 
           {/* Piso Max */}
-          <div className="w-24 space-y-1.5">
-            <Label htmlFor="floor-max">Piso max</Label>
-            <Input
-              id="floor-max"
-              aria-label="Piso máximo"
-              type="text"
-              inputMode="numeric"
-              placeholder="Max"
-              value={filters.pisoMax}
-              onChange={(event) => {
-                const val = event.target.value.replace(/[^0-9-]/g, "");
-                const newFilters = { ...filters, pisoMax: val };
-                setFilters(newFilters);
-                syncFiltersToUrl(newFilters, debouncedSearch);
-              }}
-            />
-          </div>
+          <Input
+            id="floor-max"
+            label="Piso max"
+            containerClassName="w-24"
+            aria-label="Piso máximo"
+            type="text"
+            inputMode="numeric"
+            placeholder="Max"
+            value={filters.pisoMax}
+            onChange={(event) => {
+              const val = event.target.value.replace(/[^0-9-]/g, "");
+              const newFilters = { ...filters, pisoMax: val };
+              setFilters(newFilters);
+              syncFiltersToUrl(newFilters, debouncedSearch);
+            }}
+          />
 
           {/* Uso académico */}
-          <div className="w-[140px] space-y-1.5">
+          <div className="w-[140px] flex flex-col gap-1.5">
             <Label htmlFor="classes-filter">Uso académico</Label>
             <Select
               value={filters.clases || ALL_VALUE}
@@ -1233,7 +1246,7 @@ function EnvironmentListPageContent() {
           </div>
 
           {/* Estado */}
-          <div className="w-[140px] space-y-1.5">
+          <div className="w-[140px] flex flex-col gap-1.5">
             <Label htmlFor="status-filter">Estado</Label>
             <Select
               value={filters.activo || ALL_VALUE}
@@ -1289,6 +1302,7 @@ function EnvironmentListPageContent() {
         take={take}
         loading={loadingTable}
         onPageChange={setPage}
+        onTakeChange={handleTakeChange}
         showViewOptions={false}
         emptyState={{
           title: "No encontramos ambientes con esos filtros",

@@ -4,7 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* --- UMSS Institutional Base Colors --- */
+  /* --- COLORES INSTITUCIONALES DE LA UMSS --- */
   --background: #fdfdfd;
   --muted: #f0f4f8;
   --foreground: #2c3e50;
@@ -13,13 +13,13 @@
   --popover: #ffffff;
   --popover-foreground: #2c3e50;
   
-  /* Brand Colors */
-  --primary: #003770;
+  /* Colores Principales de Marca */
+  --primary: #003770;               /* Azul oscuro institucional */
   --primary-foreground: #ffffff;
-  --secondary: #BC000C;
+  --secondary: #BC000C;             /* Rojo institucional */
   --secondary-foreground: #ffffff;
   
-  /* Brand Variants extracted from your JSX */
+  /* Variantes de Botones y Fondos */
   --umss-dark-blue: #001B47;
   --umss-btn-blue: #002855;
   --umss-btn-blue-hover: #001b3a;
@@ -27,16 +27,16 @@
   --umss-bg-light-hero: #f8f9ff;
   --umss-brand-red: #BC000C;
   
-  /* Layout Backgrounds */
+  /* Fondos del Layout */
   --umss-nav-bg: #ffffff;
   --umss-side-bg: #ffffff;
   --umss-side-hover-bg: #eff6ff;
   
-  /* Form Specific Colors (OCR / Cards) */
+  /* Colores Específicos para Formularios y Estados */
   --form-focus-blue: #175676;
   --form-success-green: #2D5A27;
 
-  /* Neutrals & Borders */
+  /* Neutros, Bordes y Foco */
   --muted-foreground: #6b7280;
   --accent: #BC000C;
   --accent-foreground: #ffffff;
@@ -45,30 +45,9 @@
   --border: #e5e7eb;
   --input: #f3f4f6;
   --ring: #BC000C;
-  
-  /* Charts & Sidebar */
-  --chart-1: #003770;
-  --chart-2: #BC000C;
-  --chart-3: #003265;
-  --chart-4: #0051a8;
-  --chart-5: #f0f4f8;
-  --chart-6: oklch(0.480 0.025 155);
-  --chart-7: oklch(0.520 0.025 155);
-  --chart-8: oklch(0.580 0.025 155);
-  --chart-9: oklch(0.680 0.045 85);
-  --chart-10: oklch(0.620 0.045 85);
-  --chart-11: oklch(0.550 0.025 50);
-  --chart-12: oklch(0.450 0.025 50);
-  --chart-13: oklch(0.520 0.020 250);
-  --chart-14: oklch(0.580 0.015 250);
-  --chart-15: oklch(0.650 0.012 250);
-  --chart-16: oklch(0.720 0.010 250);
-  --chart-17: oklch(0.480 0.015 240);
-  --chart-18: oklch(0.400 0.015 240);
-  --chart-19: oklch(0.500 0.025 290);
-  --chart-20: oklch(0.550 0.025 290);
   --radius: 0.625rem;
 
+  /* --- VARIABLES DEL SIDEBAR (SHADCN DEFAULTS) --- */
   --sidebar: var(--umss-side-bg);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
@@ -78,26 +57,27 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 
-  /* --- Universal Spacings & Layout (Single Source of Truth) --- */
-  --umss-padding-page: 0.5rem;        /* Mobile page padding (reduced by one point) */
-  --umss-padding-container: 0.5rem;   /* Mobile container padding */
-  --umss-gap-layout: 0.5rem;          /* Mobile gap (reduced by one point) */
+  /* --- VARIABLES DE ESPACIADO Y LAYOUT UNIVERSALES --- */
+  --umss-padding-page: 0.5rem;        /* Padding de página en dispositivos móviles */
+  --umss-padding-container: 0.5rem;   /* Padding interno de contenedores en móviles */
+  --umss-gap-layout: 0.5rem;          /* Gap/separación en layouts en móviles */
   --umss-border-subtle: 1px solid var(--border);
 
   @media (min-width: 768px) {
-    --umss-padding-page: 1rem;        /* Tablet page padding (reduced by one point) */
+    --umss-padding-page: 1rem;        /* Tablet */
     --umss-padding-container: 0.75rem;
-    --umss-gap-layout: 0.75rem;       /* Tablet gap (reduced by one point) */
+    --umss-gap-layout: 0.75rem;
   }
 
   @media (min-width: 1024px) {
-    --umss-padding-page: 1.25rem;     /* Desktop page padding (reduced by one point) */
+    --umss-padding-page: 1.25rem;     /* Desktop (optimizado para evitar scroll vertical) */
     --umss-padding-container: 1rem;
-    --umss-gap-layout: 1rem;          /* Desktop gap (reduced by one point) */
+    --umss-gap-layout: 1rem;
   }
 }
 
 .dark {
+  /* --- COLORES DE TEMA OSCURO --- */
   --background: #0f172a;
   --foreground: #f1f5f9;
   --card: #1e293b;
@@ -109,14 +89,14 @@
   --secondary: #BC000C;
   --secondary-foreground: #ffffff;
   
-  /* Dark Mode Variants */
+  /* Variantes de Marca en Tema Oscuro */
   --umss-dark-blue: #ffffff;
   --umss-btn-blue: #002855;
   --umss-btn-blue-hover: #003770;
   --umss-bg-light-hero: #0b1120;
   --umss-brand-red: #ff4d5a;
 
-  /* Layout Backgrounds Dark (#0b1120 solicitado en tu layout) */
+  /* Fondos del Layout en Tema Oscuro */
   --umss-nav-bg: #0b1120;
   --umss-side-bg: #0b1120;
   --umss-side-hover-bg: #1e293b;
@@ -124,46 +104,15 @@
   --border: #334155;
   --input: #1e293b;
   --ring: #BC000C;
-
-  /* Charts & Sidebar en dark */
-  --chart-1: #0051a8;
-  --chart-2: #ff4d5a;
-  --chart-3: #003265;
-  --chart-4: #003770;
-  --chart-5: #1e293b;
-  --chart-6: oklch(0.550 0.025 155);
-  --chart-7: oklch(0.600 0.025 155);
-  --chart-8: oklch(0.680 0.025 155);
-  --chart-9: oklch(0.750 0.045 85);
-  --chart-10: oklch(0.700 0.045 85);
-  --chart-11: oklch(0.620 0.025 50);
-  --chart-12: oklch(0.520 0.025 50);
-  --chart-13: oklch(0.600 0.020 250);
-  --chart-14: oklch(0.680 0.015 250);
-  --chart-15: oklch(0.750 0.012 250);
-  --chart-16: oklch(0.820 0.010 250);
-  --chart-17: oklch(0.580 0.015 240);
-  --chart-18: oklch(0.500 0.015 240);
-  --chart-19: oklch(0.580 0.025 290);
-  --chart-20: oklch(0.630 0.025 290);
-
-  --sidebar: var(--umss-side-bg);
-  --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: var(--umss-side-hover-bg);
-  --sidebar-accent-foreground: var(--primary);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
 }
 
 @theme {
-  /* Fonts */
+  /* --- CONFIGURACIONES DE TIPOGRAFÍA Y TOKENS --- */
   --font-sans: 'Inter', 'Inter Fallback';
   --font-roboto: 'Roboto', 'Roboto Fallback';
   --font-mono: 'Inter Mono', 'Inter Mono Fallback';
   
-  /* Color Mapping */
+  /* Mapeo de Colores en Tailwind v4 */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -184,7 +133,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   
-  /* Custom Tokens extracted from branding */
+  /* Variables de la Marca UMSS */
   --color-umss-dark-blue: var(--umss-dark-blue);
   --color-umss-btn-blue: var(--umss-btn-blue);
   --color-umss-btn-blue-hover: var(--umss-btn-blue-hover);
@@ -193,56 +142,55 @@
   --color-form-focus: var(--form-focus-blue);
   --color-form-success: var(--form-success-green);
   
-  /* Layout Colors */
+  /* Mapeo de Layout */
   --color-umss-nav-bg: var(--umss-nav-bg);
   --color-umss-side-bg: var(--umss-side-bg);
   --color-umss-side-hover: var(--umss-side-hover-bg);
 
-  /* Tailwind v4 Custom Spacings Extends */
+  /* Espaciados Personalizados de Tailwind */
   --spacing-22: 5.5rem;
   --spacing-17\.5: 4.375rem;
 
-  /* Radius Scales */
+  /* Escalas de Bordes Redondeados (Border Radius) */
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
-  /* Chart & Sidebar bindings */
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-chart-6: var(--chart-6);
-  --color-chart-7: var(--chart-7);
-  --color-chart-8: var(--chart-8);
-  --color-chart-9: var(--chart-9);
-  --color-chart-10: var(--chart-10);
-  --color-chart-11: var(--chart-11);
-  --color-chart-12: var(--chart-12);
-  --color-chart-13: var(--chart-13);
-  --color-chart-14: var(--chart-14);
-  --color-chart-15: var(--chart-15);
-  --color-chart-16: var(--chart-16);
-  --color-chart-17: var(--chart-17);
-  --color-chart-18: var(--chart-18);
-  --color-chart-19: var(--chart-19);
-  --color-chart-20: var(--chart-20);
-
+  /* Vinculación de Variables del Sidebar */
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary-foreground: var(--primary-foreground);
   --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/* --- COMPONENTES Y UTILIDADES COMPARTIDAS (Tailwind v4) --- */
+@layer base {
+  /* --- RESETS DE NAVEGADOR Y ESTILOS BASE --- */
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  /* Oculta los spinners nativos de los inputs numéricos en Chrome/Safari/Firefox */
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+}
 
-/* --- BOTONES GLOBALES --- */
+/* --- COMPONENTES GLOBALES Y UTILIDADES --- */
+
+/* --- BOTONES INSTITUCIONALES --- */
 @utility umss-btn-primary {
   @apply bg-umss-btn-blue hover:bg-umss-btn-blue-hover text-white font-bold rounded-lg h-9 px-4 py-1.5 text-xs shadow-md transition-all active:scale-98 flex items-center justify-center gap-2 cursor-pointer;
 }
@@ -259,16 +207,7 @@
   @apply py-7 text-lg shadow-xl tracking-wide;
 }
 
-/* --- SECCIONES Y TARJETAS --- */
-@utility umss-hero-section {
-  background-color: var(--umss-bg-light-hero);
-  @apply relative min-h-screen flex flex-col items-center overflow-hidden pt-24 pb-12 transition-colors duration-300;
-}
-
-@utility umss-card-service {
-  @apply relative bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm p-8 rounded-4xl shadow-sm border border-gray-100 dark:border-gray-800 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex items-start gap-6 overflow-hidden;
-}
-
+/* --- ELEMENTOS DE FORMULARIO (ALTURAS Y MÁRGENES UNIVERSALES) --- */
 @utility umss-input {
   @apply w-full h-9 px-3 py-1.5 border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-lg focus:ring-2 focus:ring-form-focus focus:outline-none transition-all uppercase placeholder-gray-400 text-gray-800 dark:text-gray-100 text-xs;
 }
@@ -277,123 +216,7 @@
   @apply w-full h-9 rounded-lg border border-gray-300 dark:border-slate-700 pl-3 pr-8 py-1.5 focus:outline-none focus:ring-2 focus:ring-form-focus bg-white dark:bg-slate-900 text-gray-800 dark:text-gray-100 appearance-none cursor-pointer transition-all text-xs;
 }
 
-@utility umss-btn-login {
-  @apply bg-umss-btn-blue hover:bg-umss-btn-blue-hover text-white font-bold rounded-lg py-8 text-lg shadow-xl transition-all active:scale-95 flex items-center justify-center gap-3;
-}
-
-@utility umss-btn-logout {
-  @apply bg-secondary hover:bg-umss-btn-red-hover text-white font-bold rounded-lg py-8 text-lg transition-all active:scale-95 flex items-center justify-center gap-3;
-}
-
-/* --- UTILITIES ESPECÍFICAS PARA LA NAVBAR / HEADER --- */
-@utility umss-navbar {
-  @apply sticky top-0 w-full h-16 z-40 bg-umss-nav-bg border-b border-border transition-all duration-300;
-}
-
-@utility umss-navbar-link {
-  @apply text-sm text-gray-600 dark:text-gray-400 font-medium hover:text-umss-dark-blue dark:hover:text-white transition-colors pb-1;
-}
-
-@utility umss-navbar-link-active {
-  @apply text-sm text-umss-dark-blue dark:text-white font-bold border-b-2 border-secondary pb-1;
-}
-
-/* --- UTILITIES ESPECÍFICAS PARA EL SIDEBAR INTERNO --- */
-@utility umss-sidebar-item {
-  @apply w-full flex items-center text-sm font-bold rounded-lg transition-all duration-200 py-3 text-umss-dark-blue dark:text-gray-300 hover:bg-umss-side-hover hover:text-primary;
-}
-
-@utility umss-sidebar-item-active {
-  @apply bg-umss-btn-blue text-white! dark:bg-umss-btn-blue dark:text-white!;
-}
-
-/* --- CONFIGURACIONES GLOBALES DE PROVEEDORES (Sonner, Base) --- */
-[data-sonner-toaster] {
-  --width: min(92vw, 420px);
-}
-[data-sonner-toast] {
-  border-radius: 20px !important;
-}
-[data-sonner-toast] [data-title] {
-  font-weight: 600;
-}
-@media (max-width: 640px) {
-  [data-sonner-toast] {
-    width: 92vw !important;
-    margin: 0 auto !important;
-  }
-}
-
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
-}
-
-/* Estilos para impresión/PDF */
-@media print {
-  /* Ocultar elementos de navegación */
-  .print\:hidden {
-    display: none !important;
-  }
-
-  /* Mostrar solo el contenido imprimible */
-  .print\:block {
-    display: block !important;
-  }
-
-  /* Configuración de página */
-  @page {
-    size: A4;
-    margin: 1.5cm;
-  }
-
-  /* Eliminar sombras y bordes innecesarios para impresión */
-  .print\:shadow-none {
-    box-shadow: none !important;
-  }
-
-  .print\:border-0 {
-    border: none !important;
-  }
-
-  /* Asegurar que el fondo se imprima */
-  * {
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
-
-  /* Saltos de página */
-  .break-before-page {
-    page-break-before: always;
-  }
-
-  .break-after-page {
-    page-break-after: always;
-  }
-
-  .avoid-break {
-    page-break-inside: avoid;
-  }
-
-  /* Ocultar sidebar y elementos de navegación */
-  nav,
-  header,
-  footer:not(.print-footer) {
-    display: none !important;
-  }
-
-  /* Texto en negro para ahorro de tinta */
-  body {
-    color: #1a1a1a !important;
-    background: white !important;
-  }
-}
-
-/* --- ESTÁNDARES UNIVERSALES DE DISEÑO --- */
+/* --- CONTENEDORES Y ESTRUCTURAS DE DISEÑO --- */
 @utility umss-page-padding {
   padding: var(--umss-padding-page);
 }
@@ -409,5 +232,86 @@
 @utility umss-gap-layout {
   & > * + * {
     margin-top: var(--umss-gap-layout);
+  }
+}
+
+/* --- SECCIONES, VISTAS Y TARJETAS --- */
+@utility umss-hero-section {
+  background-color: var(--umss-bg-light-hero);
+  @apply relative min-h-screen flex flex-col items-center overflow-hidden pt-24 pb-12 transition-colors duration-300;
+}
+
+@utility umss-card-service {
+  @apply relative bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm p-8 rounded-4xl shadow-sm border border-gray-100 dark:border-gray-800 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex items-start gap-6 overflow-hidden;
+}
+
+@utility umss-btn-login {
+  @apply bg-umss-btn-blue hover:bg-umss-btn-blue-hover text-white font-bold rounded-lg py-8 text-lg shadow-xl transition-all active:scale-95 flex items-center justify-center gap-3;
+}
+
+@utility umss-btn-logout {
+  @apply bg-secondary hover:bg-umss-btn-red-hover text-white font-bold rounded-lg py-8 text-lg transition-all active:scale-95 flex items-center justify-center gap-3;
+}
+
+/* --- HEADER, NAVBAR Y SIDEBAR DE LA INTERFAZ --- */
+@utility umss-navbar {
+  @apply sticky top-0 w-full h-16 z-40 bg-umss-nav-bg border-b border-border transition-all duration-300;
+}
+
+@utility umss-navbar-link {
+  @apply text-sm text-gray-600 dark:text-gray-400 font-medium hover:text-umss-dark-blue dark:hover:text-white transition-colors pb-1;
+}
+
+@utility umss-navbar-link-active {
+  @apply text-sm text-umss-dark-blue dark:text-white font-bold border-b-2 border-secondary pb-1;
+}
+
+@utility umss-sidebar-item {
+  @apply w-full flex items-center text-sm font-bold rounded-lg transition-all duration-200 py-3 text-umss-dark-blue dark:text-gray-300 hover:bg-umss-side-hover hover:text-primary;
+}
+
+@utility umss-sidebar-item-active {
+  @apply bg-umss-btn-blue text-white! dark:bg-umss-btn-blue dark:text-white!;
+}
+
+/* --- ESTILOS EXCLUSIVOS PARA IMPRESIÓN Y EXPORTACIÓN A PDF --- */
+@media print {
+  .print\:hidden {
+    display: none !important;
+  }
+  .print\:block {
+    display: block !important;
+  }
+  @page {
+    size: A4;
+    margin: 1.5cm;
+  }
+  .print\:shadow-none {
+    box-shadow: none !important;
+  }
+  .print\:border-0 {
+    border: none !important;
+  }
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .break-before-page {
+    page-break-before: always;
+  }
+  .break-after-page {
+    page-break-after: always;
+  }
+  .avoid-break {
+    page-break-inside: avoid;
+  }
+  nav,
+  header,
+  footer:not(.print-footer) {
+    display: none !important;
+  }
+  body {
+    color: #1a1a1a !important;
+    background: white !important;
   }
 }

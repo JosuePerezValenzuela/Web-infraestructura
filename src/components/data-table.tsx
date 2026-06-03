@@ -38,6 +38,7 @@ type Props<TData, TValue> = {
   total?: number;
   take?: number;
   onPageChange: (nextPage: number) => void;
+  onTakeChange?: (nextTake: number) => void;
   showViewOptions?: boolean;
   onTableReady?: (table: ReactTableInstance<TData>) => void;
   density?: "comfortable" | "compact";
@@ -59,6 +60,7 @@ export function DataTable<TData, TValue>({
   total,
   take = 8,
   onPageChange,
+  onTakeChange,
   showViewOptions = true,
   onTableReady,
   density = "compact",
@@ -70,6 +72,7 @@ export function DataTable<TData, TValue>({
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>({});
   const [sorting, setSorting] = React.useState<SortingState>(initialSorting);
+  const containerRef = React.useRef<HTMLDivElement>(null);
 
   const table = useReactTable({
     data,
@@ -85,11 +88,45 @@ export function DataTable<TData, TValue>({
     onTableReady?.(table);
   }, [table, onTableReady]);
 
+  React.useEffect(() => {
+    if (typeof window === "undefined" || !onTakeChange) return;
+
+    const calculateOptimalTake = () => {
+      if (!containerRef.current) return;
+      const rect = containerRef.current.getBoundingClientRect();
+      // Calculamos el espacio vertical disponible restando la posición superior del contenedor
+      // y sumando un margen de 100px para la paginación e insets inferiores.
+      const espacioDisponible = window.innerHeight - rect.top - 100;
+      // h-12 en density compact mide aprox 48px por fila
+      const optimalTake = Math.max(5, Math.floor(espacioDisponible / 48));
+      
+      if (optimalTake !== take) {
+        onTakeChange(optimalTake);
+      }
+    };
+
+    // Esperamos un instante a que el layout se asiente antes de medir
+    const timer = setTimeout(calculateOptimalTake, 100);
+
+    let resizeTimer: NodeJS.Timeout;
+    const handleResize = () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(calculateOptimalTake, 200);
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(resizeTimer);
+      window.removeEventListener("resize", handleResize);
+    };
+  }, [take, onTakeChange]);
+
   const rowHeightClass =
     density === "compact" ? "h-11 sm:h-12" : "h-14 sm:h-16";
 
   return (
-    <div className="space-y-2 min-w-0">
+    <div ref={containerRef} className="space-y-2 min-w-0">
       {showViewOptions ? (
         <div className="flex justify-end">
           <DataTableViewOptions table={table} />
