@@ -75,11 +75,6 @@ const INITIAL_FILTERS: FilterState = {
   pisoMax: "",
 };
 
-type FilterOption = {
-  value: string;
-  label: string;
-};
-
 type CatalogApiItem = {
   id: number;
   nombre?: string | null;
