@@ -1,3 +1,11 @@
+allowBuilds:
+  '@tailwindcss/oxide': false
+  core-js: true
+  esbuild: true
+  msw: true
+  sharp: true
+  unrs-resolver: true
+
 ignoredBuiltDependencies:
   - esbuild
   - msw
