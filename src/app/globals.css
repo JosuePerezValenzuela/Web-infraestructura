@@ -3,151 +3,307 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@theme inline {
+:root {
+  /* --- UMSS Institutional Base Colors --- */
+  --background: #fdfdfd;
+  --muted: #f0f4f8;
+  --foreground: #2c3e50;
+  --card: #ffffff;
+  --card-foreground: #2c3e50;
+  --popover: #ffffff;
+  --popover-foreground: #2c3e50;
+  
+  /* Brand Colors */
+  --primary: #003770;
+  --primary-foreground: #ffffff;
+  --secondary: #BC000C;
+  --secondary-foreground: #ffffff;
+  
+  /* Brand Variants extracted from your JSX */
+  --umss-dark-blue: #001B47;
+  --umss-btn-blue: #002855;
+  --umss-btn-blue-hover: #001b3a;
+  --umss-btn-red-hover: #90000a;
+  --umss-bg-light-hero: #f8f9ff;
+  --umss-brand-red: #BC000C;
+  
+  /* Layout Backgrounds */
+  --umss-nav-bg: #ffffff;
+  --umss-side-bg: #ffffff;
+  --umss-side-hover-bg: #eff6ff;
+  
+  /* Form Specific Colors (OCR / Cards) */
+  --form-focus-blue: #175676;
+  --form-success-green: #2D5A27;
+
+  /* Neutrals & Borders */
+  --muted-foreground: #6b7280;
+  --accent: #BC000C;
+  --accent-foreground: #ffffff;
+  --destructive: #BC000C;
+  --destructive-foreground: #ffffff;
+  --border: #e5e7eb;
+  --input: #f3f4f6;
+  --ring: #BC000C;
+  
+  /* Charts & Sidebar */
+  --chart-1: #003770;
+  --chart-2: #BC000C;
+  --chart-3: #003265;
+  --chart-4: #0051a8;
+  --chart-5: #f0f4f8;
+  --chart-6: oklch(0.480 0.025 155);
+  --chart-7: oklch(0.520 0.025 155);
+  --chart-8: oklch(0.580 0.025 155);
+  --chart-9: oklch(0.680 0.045 85);
+  --chart-10: oklch(0.620 0.045 85);
+  --chart-11: oklch(0.550 0.025 50);
+  --chart-12: oklch(0.450 0.025 50);
+  --chart-13: oklch(0.520 0.020 250);
+  --chart-14: oklch(0.580 0.015 250);
+  --chart-15: oklch(0.650 0.012 250);
+  --chart-16: oklch(0.720 0.010 250);
+  --chart-17: oklch(0.480 0.015 240);
+  --chart-18: oklch(0.400 0.015 240);
+  --chart-19: oklch(0.500 0.025 290);
+  --chart-20: oklch(0.550 0.025 290);
+  --radius: 0.625rem;
+
+  --sidebar: var(--umss-side-bg);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--umss-side-hover-bg);
+  --sidebar-accent-foreground: var(--primary);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+.dark {
+  --background: #0f172a;
+  --foreground: #f1f5f9;
+  --card: #1e293b;
+  --card-foreground: #f1f5f9;
+  --popover: #1e293b;
+  --popover-foreground: #f1f5f9;
+  --primary: #003770;
+  --primary-foreground: #ffffff;
+  --secondary: #BC000C;
+  --secondary-foreground: #ffffff;
+  
+  /* Dark Mode Variants */
+  --umss-dark-blue: #ffffff;
+  --umss-btn-blue: #002855;
+  --umss-btn-blue-hover: #003770;
+  --umss-bg-light-hero: #0b1120;
+  --umss-brand-red: #ff4d5a;
+
+  /* Layout Backgrounds Dark (#0b1120 solicitado en tu layout) */
+  --umss-nav-bg: #0b1120;
+  --umss-side-bg: #0b1120;
+  --umss-side-hover-bg: #1e293b;
+
+  --border: #334155;
+  --input: #1e293b;
+  --ring: #BC000C;
+
+  /* Charts & Sidebar en dark */
+  --chart-1: #0051a8;
+  --chart-2: #ff4d5a;
+  --chart-3: #003265;
+  --chart-4: #003770;
+  --chart-5: #1e293b;
+  --chart-6: oklch(0.550 0.025 155);
+  --chart-7: oklch(0.600 0.025 155);
+  --chart-8: oklch(0.680 0.025 155);
+  --chart-9: oklch(0.750 0.045 85);
+  --chart-10: oklch(0.700 0.045 85);
+  --chart-11: oklch(0.620 0.025 50);
+  --chart-12: oklch(0.520 0.025 50);
+  --chart-13: oklch(0.600 0.020 250);
+  --chart-14: oklch(0.680 0.015 250);
+  --chart-15: oklch(0.750 0.012 250);
+  --chart-16: oklch(0.820 0.010 250);
+  --chart-17: oklch(0.580 0.015 240);
+  --chart-18: oklch(0.500 0.015 240);
+  --chart-19: oklch(0.580 0.025 290);
+  --chart-20: oklch(0.630 0.025 290);
+
+  --sidebar: var(--umss-side-bg);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--umss-side-hover-bg);
+  --sidebar-accent-foreground: var(--primary);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+@theme {
+  /* Fonts */
+  --font-sans: 'Inter', 'Inter Fallback';
+  --font-roboto: 'Roboto', 'Roboto Fallback';
+  --font-mono: 'Inter Mono', 'Inter Mono Fallback';
+  
+  /* Color Mapping */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-weight-semibold: 600;
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-10: var(--chart-10);
-  --color-chart-9: var(--chart-9);
-  --color-chart-8: var(--chart-8);
-  --color-chart-7: var(--chart-7);
-  --color-chart-6: var(--chart-6);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  
+  /* Custom Tokens extracted from branding */
+  --color-umss-dark-blue: var(--umss-dark-blue);
+  --color-umss-btn-blue: var(--umss-btn-blue);
+  --color-umss-btn-blue-hover: var(--umss-btn-blue-hover);
+  --color-umss-btn-red-hover: var(--umss-btn-red-hover);
+  --color-umss-brand-red: var(--umss-brand-red);
+  --color-form-focus: var(--form-focus-blue);
+  --color-form-success: var(--form-success-green);
+  
+  /* Layout Colors */
+  --color-umss-nav-bg: var(--umss-nav-bg);
+  --color-umss-side-bg: var(--umss-side-bg);
+  --color-umss-side-hover: var(--umss-side-hover-bg);
+
+  /* Tailwind v4 Custom Spacings Extends */
+  --spacing-22: 5.5rem;
+  --spacing-17\.5: 4.375rem;
+
+  /* Radius Scales */
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+
+  /* Chart & Sidebar bindings */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --color-chart-8: var(--chart-8);
+  --color-chart-9: var(--chart-9);
+  --color-chart-10: var(--chart-10);
+  --color-chart-11: var(--chart-11);
+  --color-chart-12: var(--chart-12);
+  --color-chart-13: var(--chart-13);
+  --color-chart-14: var(--chart-14);
+  --color-chart-15: var(--chart-15);
+  --color-chart-16: var(--chart-16);
+  --color-chart-17: var(--chart-17);
+  --color-chart-18: var(--chart-18);
+  --color-chart-19: var(--chart-19);
+  --color-chart-20: var(--chart-20);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
 }
 
-:root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.147 0.004 49.25);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.147 0.004 49.25);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.147 0.004 49.25);
-  --primary: oklch(0.216 0.006 56.043);
-  --primary-foreground: oklch(0.985 0.001 106.423);
-  --secondary: oklch(0.97 0.001 106.424);
-  --secondary-foreground: oklch(0.216 0.006 56.043);
-  --muted: oklch(0.97 0.001 106.424);
-  --muted-foreground: oklch(0.553 0.013 58.071);
-  --accent: oklch(0.97 0.001 106.424);
-  --accent-foreground: oklch(0.216 0.006 56.043);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.923 0.003 48.717);
-  --input: oklch(0.923 0.003 48.717);
-  --ring: oklch(0.709 0.01 56.259);
-  /* Chart palette: Blues -> Greens -> Golds -> Neutrals (coherente con tema UMSS) */
-  --chart-1: oklch(0.216 0.006 56.043);  /* Azul oscuro (primary) */
-  --chart-2: oklch(0.445 0.025 230);      /* Azul medio */
-  --chart-3: oklch(0.552 0.032 230);      /* Azul claro */
-  --chart-4: oklch(0.622 0.025 230);      /* Azul sky */
-  --chart-5: oklch(0.455 0.025 175);     /* Verde azulado */
-  --chart-6: oklch(0.480 0.025 155);     /* Verde */
-  --chart-7: oklch(0.520 0.025 155);     /* Verde claro */
-  --chart-8: oklch(0.580 0.025 155);     /* Verde suave */
-  --chart-9: oklch(0.680 0.045 85);      /* Oro/ocre */
-  --chart-10: oklch(0.620 0.045 85);     /* Ocre oscuro */
-  --chart-11: oklch(0.550 0.025 50);     /* Marrón claro */
-  --chart-12: oklch(0.450 0.025 50);     /* Marrón oscuro */
-  --chart-13: oklch(0.520 0.020 250);    /* Gris azulado */
-  --chart-14: oklch(0.580 0.015 250);    /* Gris medio */
-  --chart-15: oklch(0.650 0.012 250);    /* Gris claro */
-  --chart-16: oklch(0.720 0.010 250);    /* Gris muy claro */
-  --chart-17: oklch(0.480 0.015 240);    /* Gris slate */
-  --chart-18: oklch(0.400 0.015 240);    /* Gris slate oscuro */
-  --chart-19: oklch(0.500 0.025 290);    /* Púrpura medio */
-  --chart-20: oklch(0.550 0.025 290);    /* Púrpura claro */
-  --sidebar: oklch(0.985 0.001 106.423);
-  --sidebar-foreground: oklch(0.216 0.006 56.043);
-  --sidebar-primary: oklch(0.216 0.006 56.043);
-  --sidebar-primary-foreground: oklch(0.985 0.001 106.423);
-  --sidebar-accent: oklch(0.97 0.001 106.424);
-  --sidebar-accent-foreground: oklch(0.216 0.006 56.043);
-  --sidebar-border: oklch(0.923 0.003 48.717);
-  --sidebar-ring: oklch(0.709 0.01 56.259);
+/* --- COMPONENTES Y UTILIDADES COMPARTIDAS (Tailwind v4) --- */
+
+/* --- BOTONES GLOBALES --- */
+@utility umss-btn-primary {
+  @apply bg-umss-btn-blue hover:bg-umss-btn-blue-hover text-white font-bold rounded-lg px-5 py-2.5 text-sm shadow-md transition-all active:scale-98 flex items-center justify-center gap-2 cursor-pointer;
 }
 
-.dark {
-  --background: oklch(0.147 0.004 49.25);
-  --foreground: oklch(0.985 0.001 106.423);
-  --card: oklch(0.216 0.006 56.043);
-  --card-foreground: oklch(0.985 0.001 106.423);
-  --popover: oklch(0.216 0.006 56.043);
-  --popover-foreground: oklch(0.985 0.001 106.423);
-  --primary: oklch(0.923 0.003 48.717);
-  --primary-foreground: oklch(0.216 0.006 56.043);
-  --secondary: oklch(0.268 0.007 34.298);
-  --secondary-foreground: oklch(0.985 0.001 106.423);
-  --muted: oklch(0.268 0.007 34.298);
-  --muted-foreground: oklch(0.709 0.01 56.259);
-  --accent: oklch(0.268 0.007 34.298);
-  --accent-foreground: oklch(0.985 0.001 106.423);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.553 0.013 58.071);
-  /* Chart palette dark mode - colores más claros/brillantes */
-  --chart-1: oklch(0.488 0.243 264.376);  /* Azul oscuro */
-  --chart-2: oklch(0.522 0.025 230);      /* Azul medio */
-  --chart-3: oklch(0.622 0.032 230);      /* Azul claro */
-  --chart-4: oklch(0.702 0.025 230);      /* Azul sky */
-  --chart-5: oklch(0.525 0.025 175);     /* Verde azulado */
-  --chart-6: oklch(0.550 0.025 155);     /* Verde */
-  --chart-7: oklch(0.600 0.025 155);     /* Verde claro */
-  --chart-8: oklch(0.680 0.025 155);     /* Verde suave */
-  --chart-9: oklch(0.750 0.045 85);      /* Oro/ocre */
-  --chart-10: oklch(0.700 0.045 85);     /* Ocre oscuro */
-  --chart-11: oklch(0.620 0.025 50);     /* Marrón claro */
-  --chart-12: oklch(0.520 0.025 50);     /* Marrón oscuro */
-  --chart-13: oklch(0.600 0.020 250);    /* Gris azulado */
-  --chart-14: oklch(0.680 0.015 250);    /* Gris medio */
-  --chart-15: oklch(0.750 0.012 250);    /* Gris claro */
-  --chart-16: oklch(0.820 0.010 250);    /* Gris muy claro */
-  --chart-17: oklch(0.580 0.015 240);    /* Gris slate */
-  --chart-18: oklch(0.500 0.015 240);    /* Gris slate oscuro */
-  --chart-19: oklch(0.580 0.025 290);    /* Púrpura medio */
-  --chart-20: oklch(0.630 0.025 290);    /* Púrpura claro */
-  --sidebar: oklch(0.216 0.006 56.043);
-  --sidebar-foreground: oklch(0.985 0.001 106.423);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0.001 106.423);
-  --sidebar-accent: oklch(0.268 0.007 34.298);
-  --sidebar-accent-foreground: oklch(0.985 0.001 106.423);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.553 0.013 58.071);
+@utility umss-btn-outline {
+  @apply border-2 border-umss-btn-blue dark:border-white text-umss-btn-blue dark:text-white bg-white/50 dark:bg-transparent hover:bg-white dark:hover:bg-white/10 hover:text-umss-btn-blue-hover font-bold rounded-lg px-5 py-2.5 text-sm transition-all active:scale-98 flex items-center justify-center gap-2 cursor-pointer;
+}
+
+@utility umss-btn-danger {
+  @apply bg-secondary hover:bg-umss-btn-red-hover text-white font-bold rounded-lg px-5 py-2.5 text-sm shadow-md transition-all active:scale-98 flex items-center justify-center gap-2 cursor-pointer;
+}
+
+@utility umss-btn-xl {
+  @apply py-7 text-lg shadow-xl tracking-wide;
+}
+
+/* --- SECCIONES Y TARJETAS --- */
+@utility umss-hero-section {
+  background-color: var(--umss-bg-light-hero);
+  @apply relative min-h-screen flex flex-col items-center overflow-hidden pt-24 pb-12 transition-colors duration-300;
+}
+
+@utility umss-card-service {
+  @apply relative bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm p-8 rounded-4xl shadow-sm border border-gray-100 dark:border-gray-800 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex items-start gap-6 overflow-hidden;
+}
+
+@utility umss-input {
+  @apply w-full px-4 py-3 border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-lg focus:ring-2 focus:ring-form-focus focus:outline-none transition-all uppercase placeholder-gray-400 text-gray-800 dark:text-gray-100;
+}
+
+@utility umss-select {
+  @apply w-full rounded-lg border border-gray-300 dark:border-slate-700 pl-4 pr-10 py-3 focus:outline-none focus:ring-2 focus:ring-form-focus bg-white dark:bg-slate-900 text-gray-800 dark:text-gray-100 appearance-none cursor-pointer transition-all;
+}
+
+@utility umss-btn-login {
+  @apply bg-umss-btn-blue hover:bg-umss-btn-blue-hover text-white font-bold rounded-lg py-8 text-lg shadow-xl transition-all active:scale-95 flex items-center justify-center gap-3;
+}
+
+@utility umss-btn-logout {
+  @apply bg-secondary hover:bg-umss-btn-red-hover text-white font-bold rounded-lg py-8 text-lg transition-all active:scale-95 flex items-center justify-center gap-3;
+}
+
+/* --- UTILITIES ESPECÍFICAS PARA LA NAVBAR / HEADER --- */
+@utility umss-navbar {
+  @apply fixed top-0 left-0 w-full h-16 z-50 bg-umss-nav-bg border-b border-border transition-all duration-300;
+}
+
+@utility umss-navbar-link {
+  @apply text-sm text-gray-600 dark:text-gray-400 font-medium hover:text-umss-dark-blue dark:hover:text-white transition-colors pb-1;
+}
+
+@utility umss-navbar-link-active {
+  @apply text-sm text-umss-dark-blue dark:text-white font-bold border-b-2 border-secondary pb-1;
+}
+
+/* --- UTILITIES ESPECÍFICAS PARA EL SIDEBAR INTERNO --- */
+@utility umss-sidebar-item {
+  @apply w-full flex items-center text-sm font-bold rounded-lg transition-all duration-200 py-3 text-umss-dark-blue dark:text-gray-300 hover:bg-umss-side-hover hover:text-primary;
+}
+
+@utility umss-sidebar-item-active {
+  @apply bg-umss-btn-blue text-white! dark:bg-umss-btn-blue dark:text-white!;
+}
+
+/* --- CONFIGURACIONES GLOBALES DE PROVEEDORES (Sonner, Base) --- */
+[data-sonner-toaster] {
+  --width: min(92vw, 420px);
+}
+[data-sonner-toast] {
+  border-radius: 20px !important;
+}
+[data-sonner-toast] [data-title] {
+  font-weight: 600;
+}
+@media (max-width: 640px) {
+  [data-sonner-toast] {
+    width: 92vw !important;
+    margin: 0 auto !important;
+  }
 }
 
 @layer base {

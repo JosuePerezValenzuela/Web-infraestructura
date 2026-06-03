@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { PanelLeft, PanelLeftClose, User } from "lucide-react";
+import { PanelLeft, PanelLeftClose, User, Sun, Moon } from "lucide-react";
 import { useSidebar } from "@/components/ui/sidebar";
+import { useTheme } from "next-themes";
+import { useEffect, useState } from "react";
 import { NAV_GROUPS, NAV_GROUPS_CLASIFICATORS } from "@/config/nav";
 import { cn } from "@/lib/utils";
 
@@ -59,13 +61,19 @@ function resolveBreadcrumbs(pathname: string): BreadcrumbItem[] {
 export function TopHeader({ className }: { className?: string }) {
   const pathname = usePathname();
   const { open, toggleSidebar } = useSidebar();
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
   const breadcrumbs = resolveBreadcrumbs(pathname);
   const currentSection = breadcrumbs[breadcrumbs.length - 1]?.name ?? "Infraestructura";
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   return (
     <header
       className={cn(
-        "sticky top-0 z-30 h-16 border-b border-border bg-background/85 shadow-sm backdrop-blur-md",
+        "umss-navbar",
         className
       )}
     >
@@ -87,14 +95,14 @@ export function TopHeader({ className }: { className?: string }) {
           </div>
 
           <div className="hidden lg:flex items-center gap-2 border-l border-border pl-4 text-sm text-muted-foreground">
-            <Link href="/dashboard/ambientes/list" className="transition-colors hover:text-primary">
+            <Link href="/dashboard/ambientes/list" className="umss-navbar-link">
               Inicio
             </Link>
             {breadcrumbs.map((crumb, index) => (
               <span key={`${crumb.name}-${index}`} className="flex items-center gap-2">
                 <span className="text-muted-foreground/50">/</span>
                 {crumb.href && index < breadcrumbs.length - 1 ? (
-                  <Link href={crumb.href} className="transition-colors hover:text-primary">
+                  <Link href={crumb.href} className="umss-navbar-link">
                     {crumb.name}
                   </Link>
                 ) : (
@@ -107,6 +115,17 @@ export function TopHeader({ className }: { className?: string }) {
 
         <div className="flex items-center gap-2 md:gap-3">
           <div className="lg:hidden text-sm font-medium text-foreground">{currentSection}</div>
+
+          {mounted ? (
+            <button
+              type="button"
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              className="inline-flex items-center justify-center rounded-md p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-primary"
+              aria-label="Cambiar tema"
+            >
+              {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+            </button>
+          ) : null}
 
           <div className="ml-1 flex items-center gap-2 rounded-full border border-border bg-muted/40 px-2 py-1">
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-background text-muted-foreground">

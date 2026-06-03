@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -66,14 +66,14 @@ export default function AppSidebar({ className }: { className?: string }) {
                 <Link
                   href={group.href}
                   className={cn(
-                    "flex items-center gap-3 rounded-lg text-sm transition-all focus:outline-none focus:ring-2 focus:ring-ring",
-                    isActive
-                      ? "border-l-4 border-primary bg-muted text-primary font-semibold"
-                      : "text-muted-foreground hover:bg-muted hover:text-primary",
+                    "umss-sidebar-item group flex items-center gap-3 focus:outline-none focus:ring-2 focus:ring-ring",
+                    isActive ? "umss-sidebar-item-active font-bold" : "",
                     collapsed ? "justify-center px-2 py-3.5" : "mx-2 px-4 py-3"
                   )}
                 >
-                  {Icon ? <Icon className="h-5 w-5 shrink-0" /> : null}
+                  {Icon ? (
+                    <Icon className="h-5 w-5 shrink-0 transition-transform duration-200 group-hover:scale-110" />
+                  ) : null}
                   {!collapsed ? <span className="truncate">{group.label}</span> : null}
                 </Link>
               </SidebarGroup>

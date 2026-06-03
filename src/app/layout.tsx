@@ -4,6 +4,7 @@ import "./globals.css";
 import { Toaster } from "sonner";
 import "leaflet/dist/leaflet.css";
 import { AppShell } from "@/components/app-shell";
+import { ThemeProvider } from "@/components/theme-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,14 +23,21 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es">
+    <html lang="es" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} min-h-screen bg-background font-sans antialiased`}
       >
-        <AppShell>{children}</AppShell>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <AppShell>{children}</AppShell>
 
-        {/* Sonner toaster global */}
-        <Toaster richColors position="top-right" closeButton expand />
+          {/* Sonner toaster global */}
+          <Toaster richColors position="top-right" closeButton expand />
+        </ThemeProvider>
       </body>
     </html>
   );
