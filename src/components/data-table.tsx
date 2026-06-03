@@ -98,16 +98,16 @@ export function DataTable<TData, TValue>({
 
       {/* Loading skeleton */}
       {loading ? (
-        <div className="rounded-md border overflow-x-auto">
+        <div className="rounded-md border overflow-auto max-h-[calc(100vh-22rem)] min-h-[250px]">
           <Table className="min-w-full">
             <TableHeader className="sticky top-0">
-              <TableRow className="bg-muted/80">
+              <TableRow className="bg-primary/5 text-primary dark:text-white border-b border-border">
                 {columns.map((col, i) => (
                   <TableHead
                     key={i}
                     className={cn(
                       "px-3 py-2 text-center text-xs font-semibold uppercase tracking-wide",
-                      i === 0 && "sticky left-0 bg-muted/80 z-10"
+                      i === 0 && "sticky left-0 bg-card z-10"
                     )}
                   >
                     {typeof col.header === "string" ? col.header : ""}
@@ -135,21 +135,21 @@ export function DataTable<TData, TValue>({
           </Table>
         </div>
       ) : (
-        <div className="rounded-md border overflow-x-auto">
+        <div className="rounded-md border overflow-auto max-h-[calc(100vh-22rem)] min-h-[250px]">
           <Table className="min-w-full">
             {/* Encabezado sticky */}
             <TableHeader className="sticky top-0">
               {table.getHeaderGroups().map((hg) => (
                 <TableRow
                   key={hg.id}
-                  className="bg-muted/80 text-muted-foreground"
+                  className="bg-primary/5 text-primary dark:text-white font-bold border-b border-border"
                 >
                   {hg.headers.map((header, index) => (
                     <TableHead
                       key={header.id}
                       className={cn(
                         "px-3 py-2 text-center text-xs font-semibold uppercase tracking-wide whitespace-nowrap",
-                        index === 0 && "sticky left-0 bg-muted/80 z-10"
+                        index === 0 && "sticky left-0 bg-card z-10"
                       )}
                     >
                       {header.isPlaceholder
@@ -171,7 +171,7 @@ export function DataTable<TData, TValue>({
                   <TableRow
                     key={row.id}
                     className={cn(
-                      "border-b last:border-0 transition hover:bg-muted/90",
+                      "border-b last:border-0 transition hover:bg-umss-side-hover/40",
                       rowHeightClass
                     )}
                   >

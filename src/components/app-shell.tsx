@@ -12,7 +12,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <SidebarInset className="flex flex-col min-h-screen">
         <TopHeader />
-        <main className="flex-1 px-4 py-6 md:px-6 lg:px-8 xl:px-10">
+        <main className="flex-1 umss-page-padding">
           {children}
         </main>
       </SidebarInset>

@@ -8,7 +8,7 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
       type={type}
       data-slot="input"
       className={cn(
-        "umss-input",
+        "umss-input h-9",
         "file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground",
         "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
         className

@@ -52,7 +52,7 @@ import {
 import { X } from "lucide-react";
 import type { CatalogOption as CatalogSelectOption } from "@/components/catalog-search-select";
 
-const TAKE = 8;
+const TAKE = 5;
 const ALL_VALUE = "all";
 
 type FilterState = {
@@ -1098,22 +1098,19 @@ function EnvironmentListPageContent() {
   );
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-3xl font-extrabold tracking-tight text-primary">Gestión de Ambientes</h1>
-        <p className="text-sm text-muted-foreground">
-          Visualizá, filtrá y administrá las aulas, laboratorios y oficinas del campus universitario.
-        </p>
+    <div className="umss-gap-layout">
+      <div>
+        <h1 className="text-2xl font-extrabold tracking-tight text-primary">Gestión de Ambientes</h1>
       </div>
 
       <form
         onSubmit={handleApplyFilters}
-        className="space-y-4 rounded-xl border border-border/80 bg-card p-4 shadow-sm"
+        className="umss-gap-layout umss-border-subtle umss-container-padding bg-card rounded-xl shadow-sm"
         noValidate
       >
         {/* Fila 1: Buscador + Filtros principales */}
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="environment-search">Buscar por</Label>
             <Input
               id="environment-search"
@@ -1176,16 +1173,18 @@ function EnvironmentListPageContent() {
         {/* Fila 2: Filtros secundarios + Acciones */}
         <div className="flex flex-wrap items-end gap-2">
           {/* Piso Min */}
-          <div className="w-20">
+          <div className="w-24 space-y-1.5">
             <Label htmlFor="floor-min">Piso min</Label>
             <Input
               id="floor-min"
               aria-label="Piso mínimo"
-              type="number"
+              type="text"
+              inputMode="numeric"
               placeholder="Min"
               value={filters.pisoMin}
               onChange={(event) => {
-                const newFilters = { ...filters, pisoMin: event.target.value };
+                const val = event.target.value.replace(/[^0-9-]/g, "");
+                const newFilters = { ...filters, pisoMin: val };
                 setFilters(newFilters);
                 syncFiltersToUrl(newFilters, debouncedSearch);
               }}
@@ -1193,16 +1192,18 @@ function EnvironmentListPageContent() {
           </div>
 
           {/* Piso Max */}
-          <div className="w-20">
+          <div className="w-24 space-y-1.5">
             <Label htmlFor="floor-max">Piso max</Label>
             <Input
               id="floor-max"
               aria-label="Piso máximo"
-              type="number"
+              type="text"
+              inputMode="numeric"
               placeholder="Max"
               value={filters.pisoMax}
               onChange={(event) => {
-                const newFilters = { ...filters, pisoMax: event.target.value };
+                const val = event.target.value.replace(/[^0-9-]/g, "");
+                const newFilters = { ...filters, pisoMax: val };
                 setFilters(newFilters);
                 syncFiltersToUrl(newFilters, debouncedSearch);
               }}
@@ -1210,7 +1211,7 @@ function EnvironmentListPageContent() {
           </div>
 
           {/* Uso académico */}
-          <div className="w-[140px]">
+          <div className="w-[140px] space-y-1.5">
             <Label htmlFor="classes-filter">Uso académico</Label>
             <Select
               value={filters.clases || ALL_VALUE}
@@ -1232,7 +1233,7 @@ function EnvironmentListPageContent() {
           </div>
 
           {/* Estado */}
-          <div className="w-[140px]">
+          <div className="w-[140px] space-y-1.5">
             <Label htmlFor="status-filter">Estado</Label>
             <Select
               value={filters.activo || ALL_VALUE}
@@ -1260,14 +1261,12 @@ function EnvironmentListPageContent() {
               variant="outline"
               onClick={handleResetFilters}
               disabled={loadingTable && !items.length}
-              className="h-[46px] px-6"
             >
               Limpiar
             </Button>
             <Button 
               type="button" 
               onClick={handleCreateClick}
-              className="h-[46px] px-6"
             >
               Nuevo
             </Button>

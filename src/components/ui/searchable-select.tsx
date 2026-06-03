@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export type SearchableSelectOption = {
   /** Valor que se envia al cambiar (string para mantener consistencia con URL params). */
@@ -145,14 +146,13 @@ export function SearchableSelect({
   const groupId = `${id}-group`;
 
   return (
-    <div className={cn("space-y-2", className)}>
-      <label
+    <div className={cn("space-y-1.5", className)}>
+      <Label
         id={labelId}
         htmlFor={id}
-        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
       >
         {label}
-      </label>
+      </Label>
 
       <Select
         open={open}
