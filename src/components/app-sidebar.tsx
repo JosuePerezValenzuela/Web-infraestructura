@@ -19,13 +19,15 @@ import { cn } from "@/lib/utils";
 
 export default function AppSidebar({ className }: { className?: string }) {
   const pathname = usePathname();
-  const { state } = useSidebar();
+  const { state, setOpen } = useSidebar();
   const collapsed = state === "collapsed";
   const [logoError, setLogoError] = useState(false);
 
   return (
     <Sidebar
       collapsible="icon"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
       className={cn("border-r border-border bg-sidebar text-sidebar-foreground", className)}
     >
       <SidebarHeader className="border-b border-border/80 bg-sidebar px-3 py-4 text-sidebar-foreground">
@@ -82,9 +84,12 @@ export default function AppSidebar({ className }: { className?: string }) {
         </div>
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-border/80 bg-sidebar px-3 py-3 text-xs text-muted-foreground">
+      <SidebarFooter className={cn(
+        "border-t border-border/80 bg-sidebar text-xs text-muted-foreground",
+        collapsed ? "p-2 flex items-center justify-center" : "px-3 py-3"
+      )}>
         {collapsed ? (
-          <span className="mx-auto">UMSS</span>
+          <span className="font-semibold text-center tracking-wider text-[10px]">UMSS</span>
         ) : (
           <div className="px-2">
             <p className="font-medium text-foreground">Infraestructura UMSS</p>

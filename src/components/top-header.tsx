@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { PanelLeft, PanelLeftClose, User, Sun, Moon } from "lucide-react";
-import { useSidebar } from "@/components/ui/sidebar";
+import { User, Sun, Moon } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { NAV_GROUPS, NAV_GROUPS_CLASIFICATORS } from "@/config/nav";
@@ -60,7 +59,6 @@ function resolveBreadcrumbs(pathname: string): BreadcrumbItem[] {
 
 export function TopHeader({ className }: { className?: string }) {
   const pathname = usePathname();
-  const { open, toggleSidebar } = useSidebar();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const breadcrumbs = resolveBreadcrumbs(pathname);
@@ -79,15 +77,6 @@ export function TopHeader({ className }: { className?: string }) {
     >
       <div className="flex h-full items-center justify-between px-4 md:px-6 lg:px-8">
         <div className="flex items-center gap-3 md:gap-4">
-          <button
-            type="button"
-            onClick={toggleSidebar}
-            className="inline-flex items-center justify-center rounded-md p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-primary"
-            aria-label={open ? "Contraer barra lateral" : "Expandir barra lateral"}
-          >
-            {open ? <PanelLeftClose className="h-5 w-5" /> : <PanelLeft className="h-5 w-5" />}
-          </button>
-
           <div className="hidden md:block">
             <p className="text-sm font-semibold tracking-tight text-primary">
               Sistema de Infraestructura UMSS
