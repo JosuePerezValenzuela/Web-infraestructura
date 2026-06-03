@@ -7,18 +7,15 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
-    <SidebarProvider defaultOpen className="min-h-screen flex-col">
-      <TopHeader />
+    <SidebarProvider defaultOpen className="min-h-screen">
+      <AppSidebar />
 
-      <div className="flex min-h-0 flex-1">
-        <AppSidebar className="top-16 h-[calc(100svh-4rem)]" />
-
-        <SidebarInset className="min-h-0 flex-1">
-          <main className="h-[calc(100svh-4rem)] overflow-y-auto px-4 py-4 md:px-6 lg:px-8 xl:px-10">
-            {children}
-          </main>
-        </SidebarInset>
-      </div>
+      <SidebarInset className="flex flex-col min-h-screen">
+        <TopHeader />
+        <main className="flex-1 px-4 py-6 md:px-6 lg:px-8 xl:px-10">
+          {children}
+        </main>
+      </SidebarInset>
     </SidebarProvider>
   );
 }

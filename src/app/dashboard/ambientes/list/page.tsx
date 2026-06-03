@@ -22,7 +22,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { DataTable } from "@/components/data-table";
-import { DataTableViewOptions } from "@/components/data-table-view-options";
 import {
   environmentColumns,
   type EnvironmentRow,
@@ -33,7 +32,6 @@ import { EnvironmentAssetsDialog } from "@/features/environments/list/Environmen
 import { EnvironmentSchedulesDialog } from "@/features/environments/list/EnvironmentSchedulesDialog";
 import { apiFetch } from "@/lib/api";
 import { notify } from "@/lib/notify";
-import type { Table as ReactTableInstance } from "@tanstack/react-table";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -251,7 +249,7 @@ function EnvironmentListPageContent() {
         clearTimeout(debounceRef.current);
       }
     };
-  }, [search, filters]);
+  }, [search, filters, syncFiltersToUrl]);
 
   // Catálogos para filtros (incluyen registros inactivos).
 
@@ -309,11 +307,6 @@ function EnvironmentListPageContent() {
   // Permite forzar la recarga del listado despues de crear o eliminar un ambiente.
 
   const [reloadKey, setReloadKey] = useState(0);
-
-  // Guardamos la instancia de la tabla para exponer las opciones de vista en el formulario.
-
-  const [tableInstance, setTableInstance] =
-    useState<ReactTableInstance<EnvironmentRow> | null>(null);
 
   // Controla la apertura del dialogo de confirmacion de eliminacion.
 
@@ -756,6 +749,7 @@ function EnvironmentListPageContent() {
       mounted = false;
       controller.abort("Effect cleanup");
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [queryString, reloadKey]);
 
   // Aplica los filtros visibles y evita que el formulario recargue la pagina.
@@ -974,9 +968,7 @@ function EnvironmentListPageContent() {
     router.push(`/dashboard/ambientes/${row.id}`);
   }, [router]);
 
-  // Restablece los estados relacionados al dialogo de eliminación.
-
-  function resetDeleteDialog() {
+  const resetDeleteDialog = useCallback(() => {
     // Cerramos el dialogo para ocultar la interfaz de confirmación.
 
     setDeleteOpen(false);
@@ -984,7 +976,7 @@ function EnvironmentListPageContent() {
     // Limpiamos el ambiente seleccionado para no mantener referencias innecesarias en memoria.
 
     setEnvironmentToDelete(null);
-  }
+  }, []);
 
   // Permite cerrar el dialogo sólo cuando no hay una petición en curso.
 
@@ -1112,11 +1104,16 @@ function EnvironmentListPageContent() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-lg font-semibold">Ambientes</h1>
+      <div className="space-y-1">
+        <h1 className="text-3xl font-extrabold tracking-tight text-primary">Gestión de Ambientes</h1>
+        <p className="text-sm text-muted-foreground">
+          Visualizá, filtrá y administrá las aulas, laboratorios y oficinas del campus universitario.
+        </p>
+      </div>
 
-<form
+      <form
         onSubmit={handleApplyFilters}
-        className="space-y-3 rounded-lg border bg-card p-3 shadow-sm"
+        className="space-y-4 rounded-xl border border-border/80 bg-card p-4 shadow-sm"
         noValidate
       >
         {/* Fila 1: Buscador + Filtros principales */}
@@ -1268,10 +1265,15 @@ function EnvironmentListPageContent() {
               variant="outline"
               onClick={handleResetFilters}
               disabled={loadingTable && !items.length}
+              className="h-[46px] px-6"
             >
               Limpiar
             </Button>
-            <Button type="button" onClick={handleCreateClick}>
+            <Button 
+              type="button" 
+              onClick={handleCreateClick}
+              className="h-[46px] px-6"
+            >
               Nuevo
             </Button>
           </div>
@@ -1294,7 +1296,6 @@ function EnvironmentListPageContent() {
         loading={loadingTable}
         onPageChange={setPage}
         showViewOptions={false}
-        onTableReady={setTableInstance}
         emptyState={{
           title: "No encontramos ambientes con esos filtros",
 

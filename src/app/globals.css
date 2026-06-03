@@ -269,7 +269,7 @@
 
 /* --- UTILITIES ESPECÍFICAS PARA LA NAVBAR / HEADER --- */
 @utility umss-navbar {
-  @apply fixed top-0 left-0 w-full h-16 z-50 bg-umss-nav-bg border-b border-border transition-all duration-300;
+  @apply sticky top-0 w-full h-16 z-40 bg-umss-nav-bg border-b border-border transition-all duration-300;
 }
 
 @utility umss-navbar-link {
