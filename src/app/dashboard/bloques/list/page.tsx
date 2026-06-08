@@ -40,7 +40,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DataTable } from "@/components/data-table"; // Tabla reutilizable con ordenamiento y visibilidad de columnas.
-import { DataTableViewOptions } from "@/components/data-table-view-options";
 import {
   blockColumns,
   type BlockRow,
@@ -50,7 +49,6 @@ import { BlockCreateForm } from "@/features/blocks/BlockCreateForm";
 import { apiFetch } from "@/lib/api"; // Cliente centralizado para hablar con el backend.
 import { notify } from "@/lib/notify"; // Notificaciones amigables para informar el estado de las operaciones.
 import { Building2 } from "lucide-react";
-import type { Table as ReactTableInstance } from "@tanstack/react-table";
 
 // Describimos el shape de la respuesta paginada del backend para el listado de bloques.
 type BlockListResponse = {
@@ -273,6 +271,10 @@ function BlockListPageContent() {
   const [items, setItems] = useState<BlockRow[]>([]); // Contendrá las filas visibles en la tabla.
   const [page, setPage] = useState(1); // Página actual que estamos mostrando.
   const [pages, setPages] = useState(1); // Cantidad total de páginas disponibles.
+  const [take, setTake] = useState(() => {
+    const limitParam = searchParams.get("limit");
+    return limitParam ? Number(limitParam) : TAKE;
+  });
   const [search, setSearch] = useState(""); // Texto que la persona escribe en el campo de búsqueda.
   
   const [filters, setFilters] = useState<FilterState>(() => {
@@ -301,8 +303,20 @@ function BlockListPageContent() {
     }
     if (currentFilters.pisosMin) params.set("pisosMin", currentFilters.pisosMin);
     if (currentFilters.pisosMax) params.set("pisosMax", currentFilters.pisosMax);
+    if (take) params.set("limit", String(take));
     const queryString = params.toString();
     router.push(queryString ? `?${queryString}` : "/dashboard/bloques/list");
+  }, [router, take]);
+
+  // Callback para cuando la tabla calcula un nuevo take óptimo
+  const handleTakeChange = useCallback((nextTake: number) => {
+    setTake(nextTake);
+    setPage(1);
+    
+    const params = new URLSearchParams(window.location.search);
+    params.set("limit", String(nextTake));
+    params.set("page", "1");
+    router.push(`?${params.toString()}`);
   }, [router]);
 
   // Initialize appliedFilters from URL params
@@ -333,8 +347,6 @@ function BlockListPageContent() {
   const [blockTypesActive, setBlockTypesActive] = useState<CatalogOption[]>([]); // Opciones activas para formularios.
   const [loadingCatalogs, setLoadingCatalogs] = useState(true); // Indicador para mostrar que aún cargamos los catálogos.
   const [isFetching, setIsFetching] = useState(false); // Indicador que muestra cuando se consulta el listado principal.
-  const [tableInstance, setTableInstance] =
-    useState<ReactTableInstance<BlockRow> | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false); // Controla la apertura del diálogo de eliminación.
   const [blockToDelete, setBlockToDelete] = useState<BlockRow | null>(null); // Guarda el registro seleccionado para eliminar.
@@ -529,10 +541,10 @@ function BlockListPageContent() {
   // Construimos la query string cada vez que la página, los filtros o la búsqueda cambian.
   const queryString = useMemo(() => {
     const params = new URLSearchParams(); // Preparamos el objeto que traduciremos a ?clave=valor.
-    params.set("page", String(page)); // Siempre enviamos la p?gina actual.
-    params.set("limit", String(TAKE)); // El backend necesita saber cu?ntos registros devolver.
+    params.set("page", String(page)); // Siempre enviamos la página actual.
+    params.set("limit", String(take)); // El backend necesita saber cuántos registros devolver.
     if (search.trim()) {
-      params.set("search", search.trim()); // Agregamos la b?squeda.
+      params.set("search", search.trim()); // Agregamos la búsqueda.
     }
     if (appliedFilters.facultadId) {
       params.set("facultadId", appliedFilters.facultadId); // Traduce el filtro de facultades.
@@ -541,22 +553,22 @@ function BlockListPageContent() {
       params.set("tipoBloqueId", appliedFilters.tipoBloqueId); // Traduce el filtro por tipo.
     }
     if (isBooleanFilter(appliedFilters.activo)) {
-      params.set("activo", appliedFilters.activo); // true/false seg?n la opci?n seleccionada.
+      params.set("activo", appliedFilters.activo); // true/false según la opción seleccionada.
     }
     if (appliedFilters.pisosMin.trim() !== "") {
-      const parsedMin = Number(appliedFilters.pisosMin.trim()); // Intentamos convertir el m?nimo a n?mero.
+      const parsedMin = Number(appliedFilters.pisosMin.trim()); // Intentamos convertir el mínimo a número.
       if (!Number.isNaN(parsedMin)) {
-        params.set("pisosMin", String(parsedMin)); // S?lo enviamos el valor cuando es v?lido.
+        params.set("pisosMin", String(parsedMin)); // Sólo enviamos el valor cuando es válido.
       }
     }
     if (appliedFilters.pisosMax.trim() !== "") {
-      const parsedMax = Number(appliedFilters.pisosMax.trim()); // Repetimos el proceso para el m?ximo.
+      const parsedMax = Number(appliedFilters.pisosMax.trim()); // Repetimos el proceso para el máximo.
       if (!Number.isNaN(parsedMax)) {
         params.set("pisosMax", String(parsedMax));
       }
     }
     return params.toString(); // Finalmente devolvemos la cadena para ejecutar la solicitud.
-  }, [page, search, appliedFilters]);
+  }, [page, take, search, appliedFilters]);
 
 
   // Cada vez que la query string cambia consultamos el backend para actualizar la tabla.
@@ -580,7 +592,8 @@ async function loadBlocks() {
         const takeFromMeta =
           typeof data.meta?.take === "number" && data.meta.take > 0
             ? data.meta.take
-            : TAKE;
+            : take;
+        setTake(takeFromMeta);
         const pagesFromMeta =
           typeof data.meta?.pages === "number" && data.meta.pages > 0
             ? data.meta.pages
@@ -615,7 +628,7 @@ async function loadBlocks() {
         controller.abort();
       }
     };
-  }, [queryString, reloadKey]);
+  }, [queryString, reloadKey, page, take]);
 
   // Handlers auxiliares para mantener el componente ordenado.
   function handleSearchSubmit(event: FormEvent<HTMLFormElement>) {
@@ -749,34 +762,30 @@ async function loadBlocks() {
   }
 
   return (
-    <section className="space-y-2">
-<header>
-        <h1 className="text-lg font-semibold">Bloques</h1>
-      </header>
+    <div className="umss-gap-layout">
+      <div>
+        <h1 className="text-2xl font-extrabold tracking-tight text-primary">Gestión de Bloques</h1>
+      </div>
 
       <form
         onSubmit={handleSearchSubmit}
-        className="mb-2 space-y-2 rounded-lg border bg-card p-3 shadow-sm"
+        className="umss-gap-layout umss-border-subtle umss-container-padding bg-card rounded-xl shadow-sm"
+        noValidate
       >
         {/* Fila 1: Buscador + Facultad + Tipo */}
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="space-y-2">
-            <Label htmlFor="block-search">Buscar por</Label>
-            <Input
-              id="block-search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Buscar por código, nombre o nombre corto"
-              aria-label="Buscar bloques"
-            />
-          </div>
+          <Input
+            id="block-search"
+            label="Buscar por"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Código, nombre o nombre corto..."
+            aria-label="Buscar bloques"
+          />
 
           <SearchableSelect
             id="facultad-filter"
-            label="Filtrar por facultad"
-            searchPlaceholder="Buscar facultad"
-            emptyLabel="No se encontraron facultades"
-            allLabel="Todas las facultades"
+            label="Facultad"
             value={filters.facultadId}
             onChange={(value) => updateFilter("facultadId", value)}
             options={facultiesFilter.map((f) => ({ value: String(f.id), label: f.nombre }))}
@@ -785,10 +794,7 @@ async function loadBlocks() {
 
           <SearchableSelect
             id="tipo-bloque-filter"
-            label="Filtrar por tipo de bloque"
-            searchPlaceholder="Buscar tipo de bloque"
-            emptyLabel="No se encontraron tipos"
-            allLabel="Todos los tipos"
+            label="Tipo de bloque"
             value={filters.tipoBloqueId}
             onChange={(value) => updateFilter("tipoBloqueId", value)}
             options={blockTypesFilter.map((t) => ({ value: String(t.id), label: t.nombre }))}
@@ -829,12 +835,12 @@ async function loadBlocks() {
           />
 
           <div className="w-[140px] flex flex-col gap-1.5">
-            <Label id="estado-filter-label" htmlFor="estado-select">Estado</Label>
+            <Label htmlFor="estado-select">Estado</Label>
             <Select
               value={filters.activo || ALL_VALUE}
               onValueChange={(value) => updateFilter("activo", value === ALL_VALUE ? "" : value)}
             >
-              <SelectTrigger id="estado-select" aria-labelledby="estado-filter-label" aria-label="Filtrar por estado" className="w-full">
+              <SelectTrigger id="estado-select" aria-label="Estado" className="w-full">
                 <SelectValue placeholder="Todos" />
               </SelectTrigger>
               <SelectContent position="popper" sideOffset={4}>
@@ -861,12 +867,13 @@ async function loadBlocks() {
         data={items}
         page={page}
         pages={pages}
-        total={items.length > 0 ? (page - 1) * TAKE + items.length : undefined}
-        take={TAKE}
+        total={items.length > 0 ? (page - 1) * take + items.length : undefined}
+        take={take}
         loading={isFetching}
         onPageChange={setPage}
+        onTakeChange={handleTakeChange}
         showViewOptions={false}
-        onTableReady={setTableInstance}
+        wrapCells={false}
         emptyState={{
           title: "No encontramos bloques con esos filtros",
           description: "Prueba con otros criterios o restablece la búsqueda.",
@@ -1053,7 +1060,7 @@ async function loadBlocks() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </section>
+    </div>
   );
 }
 
