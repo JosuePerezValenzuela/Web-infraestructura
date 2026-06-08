@@ -95,12 +95,12 @@ export function DataTable<TData, TValue>({
     const calculateOptimalTake = () => {
       if (!containerRef.current) return;
       const rect = containerRef.current.getBoundingClientRect();
-      // Restamos 80px de margen de seguridad para la paginación y el padding inferior del layout,
+      // Restamos 96px de margen de seguridad para la paginación y el padding inferior del layout,
       // maximizando el uso del espacio vertical sin activar el scroll del navegador.
-      const espacioDisponible = window.innerHeight - rect.top - 80;
+      const espacioDisponible = window.innerHeight - rect.top - 96;
       
       // Establecemos la altura máxima para que la tabla use scroll interno si el contenido desborda
-      setMaxHeight(`${Math.max(250, espacioDisponible + 45)}px`);
+      setMaxHeight(`${Math.max(250, espacioDisponible)}px`);
 
       // h-12 en density compact mide aprox 48px por fila
       const optimalTake = Math.max(5, Math.floor(espacioDisponible / 48));
