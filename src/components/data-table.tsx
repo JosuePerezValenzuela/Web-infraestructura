@@ -74,6 +74,8 @@ export function DataTable<TData, TValue>({
   const [sorting, setSorting] = React.useState<SortingState>(initialSorting);
   const containerRef = React.useRef<HTMLDivElement>(null);
   const [maxHeight, setMaxHeight] = React.useState<string>("60vh");
+  const windowSizeRef = React.useRef({ width: 0, height: 0 });
+  const hasMeasuredLoadedRef = React.useRef(false);
 
   const table = useReactTable({
     data,
@@ -92,8 +94,27 @@ export function DataTable<TData, TValue>({
   React.useEffect(() => {
     if (typeof window === "undefined" || !onTakeChange) return;
 
-    const calculateOptimalTake = () => {
+    const calculateOptimalTake = (force = false) => {
       if (!containerRef.current) return;
+      
+      const currentWidth = window.innerWidth;
+      const currentHeight = window.innerHeight;
+      
+      const sizeChanged =
+        windowSizeRef.current.width !== currentWidth ||
+        windowSizeRef.current.height !== currentHeight;
+        
+      const shouldMeasure = force || sizeChanged || (!loading && !hasMeasuredLoadedRef.current);
+      
+      if (!shouldMeasure) {
+        return;
+      }
+
+      if (!loading) {
+        hasMeasuredLoadedRef.current = true;
+      }
+      windowSizeRef.current = { width: currentWidth, height: currentHeight };
+
       const rect = containerRef.current.getBoundingClientRect();
       // Restamos 96px de margen de seguridad para la paginación y el padding inferior del layout,
       // maximizando el uso del espacio vertical sin activar el scroll del navegador.
@@ -102,10 +123,11 @@ export function DataTable<TData, TValue>({
       // Establecemos la altura máxima para que la tabla use scroll interno si el contenido desborda
       setMaxHeight(`${Math.max(250, espacioDisponible)}px`);
 
-      // Restamos el alto aproximado del header de la tabla para calcular cuántas filas caben realmente
+      // Restamos el alto aproximado del header de la tabla y un buffer de 8px para bordes/paddings,
+      // redondeando estrictamente hacia abajo para evitar que se genere scroll vertical en la tabla
       const headerHeight = density === "compact" ? 44 : 56;
-      const rowHeight = density === "compact" ? 48 : 64;
-      const espacioParaFilas = espacioDisponible - headerHeight;
+      const rowHeight = density === "compact" ? 53 : 68;
+      const espacioParaFilas = espacioDisponible - headerHeight - 8;
       const optimalTake = Math.max(5, Math.floor(espacioParaFilas / rowHeight));
       
       if (optimalTake !== take) {
@@ -114,18 +136,15 @@ export function DataTable<TData, TValue>({
     };
 
     // Esperamos un instante a que el layout se asiente antes de medir
-    const timer = setTimeout(calculateOptimalTake, 100);
+    const timer = setTimeout(() => calculateOptimalTake(false), 200);
 
-    let resizeTimer: NodeJS.Timeout;
     const handleResize = () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(calculateOptimalTake, 200);
+      calculateOptimalTake(true);
     };
 
     window.addEventListener("resize", handleResize);
     return () => {
       clearTimeout(timer);
-      clearTimeout(resizeTimer);
       window.removeEventListener("resize", handleResize);
     };
   }, [take, onTakeChange, loading, data, density]);

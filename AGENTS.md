@@ -57,6 +57,8 @@ Ubicados en `src/components/`, estos componentes resuelven necesidades transvers
 
 ### Componentes de Presentación de Datos:
 - `data-table.tsx`: Wrapper centralizado de TanStack Table. Soporta ordenamiento, visibilidad de columnas y cálculo interno del `take` óptimo (dinámico).
+  - **Estabilización del Take Dinámico:** Para evitar bucles de renderizado y peticiones duplicadas infinitas (oscilación) por barras de scroll o cambios menores de layout, la medición del espacio disponible para calcular el `take` óptimo se realiza **únicamente** en el primer asentamiento del layout tras el montaje (`!loading`) y cuando ocurre un redimensionamiento real (`resize`) de la ventana. No se debe recalcular en cargas normales de datos ni en paginación para evitar que el usuario sea devuelto a la página 1.
+  - **Evitar Scrollbar Vertical Interno:** Para que las filas no desborden el contenedor de la tabla y no generen scrollbar vertical interno, el alto estimado de cada fila se calcula usando `53px` para densidad `compact` (en lugar de 48px) y `68px` para densidad `comfortable` (en lugar de 64px), absorbiendo paddings de celdas e iconos de acción. La cantidad de filas debe redondearse estrictamente hacia abajo usando `Math.floor`.
 - `data-table-column-header.tsx`: Cabecera ordenable, accesible y extensible.
 - `data-table-view-options.tsx`: Selector desplegable para ocultar/mostrar columnas en tiempo real.
 
@@ -110,4 +112,4 @@ Componentes atómicos basados en shadcn/ui y estilizados para el proyecto:
 
 ## 6. Pendientes de Implementación
 
-- **Take Dinámico en Listados:** Actualmente, solo la vista de **Ambientes** (`src/app/dashboard/ambientes/list/page.tsx`) tiene totalmente integrado el cálculo del `take` dinámico de la tabla en base al viewport. Está **PENDIENTE** replicar este patrón en las demás páginas de listado del dashboard (Bloques, Campus, Facultades, Activos, Tipos de ambiente, etc.) para que reaccionen al evento de resize y actualicen la URL.
+- **Take Dinámico en Listados:** Actualmente, las vistas de **Ambientes** (`src/app/dashboard/ambientes/list/page.tsx`) y **Bloques** (`src/app/dashboard/bloques/list/page.tsx`) tienen totalmente integrado el cálculo del `take` dinámico de la tabla en base al viewport. Está **PENDIENTE** replicar este patrón en las demás páginas de listado del dashboard (Campus, Facultades, Activos, Tipos de ambiente, etc.) para que reaccionen al evento de resize y actualicen la URL.
