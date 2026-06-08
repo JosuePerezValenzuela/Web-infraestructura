@@ -44,7 +44,7 @@
   --destructive-foreground: #ffffff;
   --border: #e5e7eb;
   --input: #f3f4f6;
-  --ring: #BC000C;
+  --ring: #003770;
   --radius: 0.625rem;
 
   /* --- VARIABLES DEL SIDEBAR (SHADCN DEFAULTS) --- */
@@ -103,7 +103,9 @@
 
   --border: #334155;
   --input: #1e293b;
-  --ring: #BC000C;
+  --ring: #175676;
+  --muted: #1e293b;
+  --muted-foreground: #64748b;
 }
 
 @theme {

@@ -1304,6 +1304,7 @@ function EnvironmentListPageContent() {
         onPageChange={setPage}
         onTakeChange={handleTakeChange}
         showViewOptions={false}
+        wrapCells={false}
         emptyState={{
           title: "No encontramos ambientes con esos filtros",
 

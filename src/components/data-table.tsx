@@ -73,6 +73,7 @@ export function DataTable<TData, TValue>({
     React.useState<VisibilityState>({});
   const [sorting, setSorting] = React.useState<SortingState>(initialSorting);
   const containerRef = React.useRef<HTMLDivElement>(null);
+  const [maxHeight, setMaxHeight] = React.useState<string>("60vh");
 
   const table = useReactTable({
     data,
@@ -94,9 +95,13 @@ export function DataTable<TData, TValue>({
     const calculateOptimalTake = () => {
       if (!containerRef.current) return;
       const rect = containerRef.current.getBoundingClientRect();
-      // Calculamos el espacio vertical disponible restando la posición superior del contenedor
-      // y sumando un margen de 100px para la paginación e insets inferiores.
-      const espacioDisponible = window.innerHeight - rect.top - 100;
+      // Restamos 80px de margen de seguridad para la paginación y el padding inferior del layout,
+      // maximizando el uso del espacio vertical sin activar el scroll del navegador.
+      const espacioDisponible = window.innerHeight - rect.top - 80;
+      
+      // Establecemos la altura máxima para que la tabla use scroll interno si el contenido desborda
+      setMaxHeight(`${Math.max(250, espacioDisponible + 45)}px`);
+
       // h-12 en density compact mide aprox 48px por fila
       const optimalTake = Math.max(5, Math.floor(espacioDisponible / 48));
       
@@ -135,7 +140,7 @@ export function DataTable<TData, TValue>({
 
       {/* Loading skeleton */}
       {loading ? (
-        <div className="rounded-md border overflow-auto max-h-[calc(100vh-22rem)] min-h-[250px]">
+        <div style={{ maxHeight }} className="rounded-md border overflow-auto min-h-[250px]">
           <Table className="min-w-full">
             <TableHeader className="sticky top-0">
               <TableRow className="bg-primary/5 text-primary dark:text-white border-b border-border">
@@ -172,7 +177,7 @@ export function DataTable<TData, TValue>({
           </Table>
         </div>
       ) : (
-        <div className="rounded-md border overflow-auto max-h-[calc(100vh-22rem)] min-h-[250px]">
+        <div style={{ maxHeight }} className="rounded-md border overflow-auto min-h-[250px]">
           <Table className="min-w-full">
             {/* Encabezado sticky */}
             <TableHeader className="sticky top-0">
@@ -217,7 +222,7 @@ export function DataTable<TData, TValue>({
                         key={cell.id}
                         className={cn(
                           "align-middle px-3 text-sm text-foreground text-center",
-                          wrapCells && "whitespace-normal break-words",
+                          wrapCells ? "whitespace-normal break-words" : "whitespace-nowrap",
                           index === 0 && "sticky left-0 bg-card z-10"
                         )}
                       >

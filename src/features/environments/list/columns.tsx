@@ -260,12 +260,12 @@ export function environmentColumns(
           );
         }
         return (
-          <div className="flex flex-col gap-1">
-            <Badge variant="outline" className="w-fit justify-start">
-              Total: {capacity.total ?? 0}
+          <div className="flex items-center justify-center gap-1.5 whitespace-nowrap">
+            <Badge variant="outline" className="px-1.5 py-0.5 text-[10px] whitespace-nowrap">
+              T: {capacity.total ?? 0}
             </Badge>
-            <Badge variant="outline" className="w-fit justify-start">
-              Examen: {capacity.exam ?? 0}
+            <Badge variant="outline" className="px-1.5 py-0.5 text-[10px] whitespace-nowrap">
+              E: {capacity.exam ?? 0}
             </Badge>
           </div>
         );

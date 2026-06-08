@@ -23,6 +23,31 @@ const FORMATS: Record<string, { width: number; height: number }> = {
 };
 
 /**
+ * Remueve recursivamente todas las clases de modo oscuro (dark:*)
+ * de un elemento y sus descendientes para forzar su renderizado claro.
+ */
+function removeDarkClasses(element: HTMLElement): void {
+  const elements = element.querySelectorAll("*");
+  elements.forEach((el) => {
+    const classesToRemove: string[] = [];
+    el.classList.forEach((cls) => {
+      if (cls.startsWith("dark:") || cls.startsWith("dark/")) {
+        classesToRemove.push(cls);
+      }
+    });
+    classesToRemove.forEach((cls) => el.classList.remove(cls));
+  });
+
+  const rootClassesToRemove: string[] = [];
+  element.classList.forEach((cls) => {
+    if (cls.startsWith("dark:") || cls.startsWith("dark/")) {
+      rootClassesToRemove.push(cls);
+    }
+  });
+  rootClassesToRemove.forEach((cls) => element.classList.remove(cls));
+}
+
+/**
  * Crea un elemento footer con el número de página correcto
  */
 function createFooter(pageNum: number, totalPages: number): HTMLElement {
@@ -103,13 +128,26 @@ function createPageElement(
     `width: 210mm`,
     `height: ${targetHeightMm}mm`,
     `background-color: #ffffff`,
+    `color: #2c3e50`,
     `padding: ${margin}mm`,
     "display: flex",
     "flex-direction: column",
     "font-family: inherit",
     "box-sizing: border-box",
     "overflow: hidden",
+    "--background: #ffffff",
+    "--foreground: #2c3e50",
+    "--card: #ffffff",
+    "--card-foreground: #2c3e50",
+    "--border: #cbd5e1",
+    "--muted: #f1f5f9",
+    "--muted-foreground: #64748b",
+    "--primary: #003770",
+    "--secondary: #BC000C",
   ].join(";");
+
+  // Asegurar que no quede ninguna clase oscura heredada en la página contenedora
+  removeDarkClasses(pageDiv);
 
   // Fix #2: Cabecera (no se encoge)
   if (headerHtml) {
@@ -177,8 +215,21 @@ function prepareLayout(element: HTMLElement): {
     "width: 210mm",
     "padding: 10mm",
     "background-color: #ffffff",
+    "color: #2c3e50",
     "box-sizing: border-box",
+    "--background: #ffffff",
+    "--foreground: #2c3e50",
+    "--card: #ffffff",
+    "--card-foreground: #2c3e50",
+    "--border: #cbd5e1",
+    "--muted: #f1f5f9",
+    "--muted-foreground: #64748b",
+    "--primary: #003770",
+    "--secondary: #BC000C",
   ].join(";");
+
+  // Remover clases dark en el clon para forzar la visualización en modo claro en el PDF
+  removeDarkClasses(clone);
 
   document.body.appendChild(clone);
 
@@ -210,7 +261,8 @@ function createTestPageShell(): HTMLDivElement {
     "width: 210mm",
     "height: 277mm",
     "padding: 10mm",
-    "background: #fff",
+    "background: #ffffff",
+    "color: #2c3e50",
     "display: flex",
     "flex-direction: column",
     "box-sizing: border-box",
@@ -218,6 +270,15 @@ function createTestPageShell(): HTMLDivElement {
     "position: absolute",
     "left: -9999px",
     "top: 0",
+    "--background: #ffffff",
+    "--foreground: #2c3e50",
+    "--card: #ffffff",
+    "--card-foreground: #2c3e50",
+    "--border: #cbd5e1",
+    "--muted: #f1f5f9",
+    "--muted-foreground: #64748b",
+    "--primary: #003770",
+    "--secondary: #BC000C",
   ].join(";");
 
   // Header placeholder (no se usa, pero ocupa espacio)

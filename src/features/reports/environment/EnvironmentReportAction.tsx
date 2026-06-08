@@ -72,12 +72,13 @@ export function EnvironmentReportAction({
       type="button"
       disabled={loading}
       onClick={handleGeneratePdf}
-      style={{ backgroundColor: "#262626", color: "white" }}
+      className="umss-btn-primary"
     >
       {loading ? (
         <span>Generando...</span>
       ) : (
         <>
+          <Printer className="h-4 w-4" />
           Reporte PDF
         </>
       )}

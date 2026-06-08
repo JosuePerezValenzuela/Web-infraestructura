@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   Building2,
-  MapPin,
   Ruler,
   Users,
   Clock,
@@ -25,7 +24,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
 import {
   Table,
   TableBody,
@@ -133,15 +131,15 @@ function buildSlots(start: string, end: string, period: number): string[] {
  */
 function InfoRow({ label, value, icon: Icon, colspan = 1 }: { label: string; value: React.ReactNode; icon?: React.ComponentType<{ className?: string }>; colspan?: number }) {
   return (
-    <div className={`py-3 border-b border-slate-200 ${colspan > 1 ? `col-span-${colspan}` : ""}`}>
+    <div className={`py-3 border-b border-slate-200 dark:border-slate-800 ${colspan > 1 ? `col-span-${colspan}` : ""}`}>
       <div className="flex items-start gap-2 min-w-0">
         {/* Espacio reservado para icono para mantener alineación consistente */}
         <div className="w-4 shrink-0">
-          {Icon && <Icon className="w-4 h-4 text-slate-500 mt-0.5" />}
+          {Icon && <Icon className="w-4 h-4 text-slate-500 dark:text-slate-400 mt-0.5" />}
         </div>
         <div className="flex-1 min-w-0">
-          <Label className="text-xs font-semibold text-slate-500 uppercase tracking-wide break-words">{label}</Label>
-          <div className="text-sm font-medium text-slate-800 mt-0.5 break-words">{value}</div>
+          <Label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide break-words">{label}</Label>
+          <div className="text-sm font-medium text-slate-800 dark:text-slate-200 mt-0.5 break-words">{value}</div>
         </div>
       </div>
     </div>
@@ -154,9 +152,9 @@ function InfoRow({ label, value, icon: Icon, colspan = 1 }: { label: string; val
  */
 function InfoCard({ title, children, className = "", ...props }: { title: string; children: React.ReactNode; className?: string; [key: string]: unknown }) {
   return (
-    <div className={`border border-slate-300 rounded-lg overflow-hidden ${className}`} {...props}>
-      <div className="bg-slate-100 px-4 py-2 border-b border-slate-300">
-        <h3 className="font-semibold text-slate-800 text-sm">{title}</h3>
+    <div className={`border border-slate-300 dark:border-slate-700 rounded-lg overflow-hidden bg-card text-card-foreground ${className}`} {...props}>
+      <div className="bg-slate-100 dark:bg-slate-800/60 px-4 py-2 border-b border-slate-300 dark:border-slate-700">
+        <h3 className="font-semibold text-slate-800 dark:text-slate-200 text-sm">{title}</h3>
       </div>
       <div className="p-4">
         {children}
@@ -210,13 +208,13 @@ function ScheduleTable({ horarios }: { horarios: Horario[] }) {
     <div className="overflow-x-auto">
       <Table className="w-full text-sm min-w-[700px]">
         <TableHeader>
-          <TableRow className="bg-slate-100">
-            <TableHead className="text-center font-semibold text-slate-700 border border-slate-300 w-20">Hora</TableHead>
+          <TableRow className="bg-slate-100 dark:bg-slate-800/80">
+            <TableHead className="text-center font-semibold text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 w-20">Hora</TableHead>
             {DAY_NAMES.map((day) => {
               return (
                 <TableHead
                   key={day}
-                  className="text-center font-semibold text-slate-700 border border-slate-300 min-w-[80px]"
+                  className="text-center font-semibold text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 min-w-[80px]"
                 >
                   {day}
                 </TableHead>
@@ -227,15 +225,15 @@ function ScheduleTable({ horarios }: { horarios: Horario[] }) {
         <TableBody>
           {slots.map((slot) => (
             <TableRow key={slot} data-pdf-row="schedule">
-              <TableCell className="text-center font-mono font-medium border border-slate-300 p-2 w-20">
+              <TableCell className="text-center font-mono font-medium border border-slate-300 dark:border-slate-700 p-2 w-20 text-slate-800 dark:text-slate-200">
                 {slot}
               </TableCell>
               {DAY_NAMES.map((_, diaIndex) => {
                 const active = isCellActive(diaIndex, slot);
                 return (
-                  <TableCell key={diaIndex} className="text-center border border-slate-300 p-1 min-w-[80px]">
+                  <TableCell key={diaIndex} className="text-center border border-slate-300 dark:border-slate-700 p-1 min-w-[80px]">
                     <div
-                      className={`h-6 rounded mx-auto w-full ${active ? "bg-emerald-500" : "bg-slate-100"}`}
+                      className={`h-6 rounded mx-auto w-full ${active ? "bg-emerald-500" : "bg-slate-100 dark:bg-slate-800/50"}`}
                     />
                   </TableCell>
                 );
@@ -309,18 +307,18 @@ function AssetTableReport({ initialAssets }: { initialAssets: ActivoItem[] }) {
           placeholder="Buscar por NIA o nombre..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="max-w-xs"
+          className="umss-input max-w-xs"
         />
       </div>
-      <div className="border border-slate-300 rounded-lg overflow-hidden">
+      <div className="border border-slate-300 dark:border-slate-700 rounded-lg overflow-hidden">
         <Table className="w-full text-sm">
           <TableHeader>
-            <TableRow className="bg-slate-100">
+            <TableRow className="bg-slate-100 dark:bg-slate-800/80">
               {table.getHeaderGroups().map((headerGroup) =>
                 headerGroup.headers.map((header) => (
                   <TableHead
                     key={header.id}
-                    className={`font-semibold text-slate-700 border border-slate-300 ${header.column.id === "nia" ? "w-24 text-right" : ""}`}
+                    className={`font-semibold text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 ${header.column.id === "nia" ? "w-24 text-right" : ""}`}
                   >
                     {header.isPlaceholder
                       ? null
@@ -333,17 +331,17 @@ function AssetTableReport({ initialAssets }: { initialAssets: ActivoItem[] }) {
           <TableBody>
             {table.getRowModel().rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center text-slate-500">
+                <TableCell colSpan={columns.length} className="h-24 text-center text-slate-500 dark:text-slate-400">
                   No se encontraron activos
                 </TableCell>
               </TableRow>
             ) : (
               table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} className="hover:bg-slate-50" data-pdf-row="asset">
+                <TableRow key={row.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50" data-pdf-row="asset">
                   {row.getVisibleCells().map((cell) => (
                     <TableCell
                       key={cell.id}
-                      className={`border border-slate-300 ${cell.column.id === "nia" ? "text-right font-mono" : ""}`}
+                      className={`border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 ${cell.column.id === "nia" ? "text-right font-mono" : ""}`}
                     >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
@@ -373,9 +371,9 @@ function EnvironmentReport({ detail }: { detail: DetailResponse }) {
       {/* Botón de acción - solo visible en pantalla */}
       <div className="flex items-center justify-between print:hidden">
         <Button
-          variant="outline"
+          type="button"
           onClick={() => router.push("/dashboard/ambientes/list")}
-          className="gap-2"
+          className="umss-btn-outline"
         >
           <ArrowLeft className="h-4 w-4" />
           Volver al listado
@@ -390,7 +388,7 @@ function EnvironmentReport({ detail }: { detail: DetailResponse }) {
       {/* Contenido del informe - se imprime */}
       <div 
         ref={reportRef}
-        className="bg-white p-8 rounded-lg border border-slate-200 print:border-0 print:p-0 print:rounded-0"
+        className="bg-card text-card-foreground p-8 rounded-lg border border-slate-200 dark:border-slate-800 print:bg-white print:text-black print:border-0 print:p-0 print:rounded-none"
       >
         {/* Encabezado del informe - solo visible en PDF */}
         <div className="hidden report-header">
@@ -459,42 +457,42 @@ function EnvironmentReport({ detail }: { detail: DetailResponse }) {
         {/* Propiedades Físicas - ocupa todo el ancho */}
         <InfoCard title="3. PROPIEDADES FÍSICAS" className="mb-8" data-pdf-section="card">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-slate-50 rounded-lg p-4 border border-slate-200">
+            <div className="bg-slate-50 dark:bg-slate-800/40 rounded-lg p-4 border border-slate-200 dark:border-slate-700">
               <div className="flex items-center gap-2 mb-2">
-                <Users className="w-5 h-5 text-slate-600" />
-                <Label className="text-xs font-semibold text-slate-500 uppercase">Capacidad total</Label>
+                <Users className="w-5 h-5 text-slate-600 dark:text-slate-400" />
+                <Label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Capacidad total</Label>
               </div>
-              <p className="text-3xl font-bold text-slate-800">{ambiente.capacidad.total}</p>
-              <p className="text-xs text-slate-500">personas</p>
+              <p className="text-3xl font-bold text-slate-800 dark:text-slate-100">{ambiente.capacidad.total}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">personas</p>
             </div>
 
-            <div className="bg-slate-50 rounded-lg p-4 border border-slate-200">
+            <div className="bg-slate-50 dark:bg-slate-800/40 rounded-lg p-4 border border-slate-200 dark:border-slate-700">
               <div className="flex items-center gap-2 mb-2">
-                <GraduationCap className="w-5 h-5 text-slate-600" />
-                <Label className="text-xs font-semibold text-slate-500 uppercase">Para examen</Label>
+                <GraduationCap className="w-5 h-5 text-slate-600 dark:text-slate-400" />
+                <Label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Para examen</Label>
               </div>
-              <p className="text-3xl font-bold text-slate-800">{ambiente.capacidad.examen}</p>
-              <p className="text-xs text-slate-500">personas</p>
+              <p className="text-3xl font-bold text-slate-800 dark:text-slate-100">{ambiente.capacidad.examen}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">personas</p>
             </div>
 
-            <div className="bg-slate-50 rounded-lg p-4 border border-slate-200">
+            <div className="bg-slate-50 dark:bg-slate-800/40 rounded-lg p-4 border border-slate-200 dark:border-slate-700">
               <div className="flex items-center gap-2 mb-2">
-                <Maximize2 className="w-5 h-5 text-slate-600" />
-                <Label className="text-xs font-semibold text-slate-500 uppercase">Superficie</Label>
+                <Maximize2 className="w-5 h-5 text-slate-600 dark:text-slate-400" />
+                <Label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Superficie</Label>
               </div>
-              <p className="text-3xl font-bold text-slate-800">{superficie}</p>
-              <p className="text-xs text-slate-500">m²</p>
+              <p className="text-3xl font-bold text-slate-800 dark:text-slate-100">{superficie}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">m²</p>
             </div>
 
-            <div className="bg-slate-50 rounded-lg p-4 border border-slate-200">
+            <div className="bg-slate-50 dark:bg-slate-800/40 rounded-lg p-4 border border-slate-200 dark:border-slate-700">
               <div className="flex items-center gap-2 mb-2">
-                <Ruler className="w-5 h-5 text-slate-600" />
-                <Label className="text-xs font-semibold text-slate-500 uppercase">Dimensiones</Label>
+                <Ruler className="w-5 h-5 text-slate-600 dark:text-slate-400" />
+                <Label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Dimensiones</Label>
               </div>
-              <p className="text-lg font-bold text-slate-800">
+              <p className="text-lg font-bold text-slate-800 dark:text-slate-100">
                 {ambiente.dimension.largo} × {ambiente.dimension.ancho} × {ambiente.dimension.alto}
               </p>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 {ambiente.dimension.unid_med}
               </p>
             </div>
@@ -504,17 +502,17 @@ function EnvironmentReport({ detail }: { detail: DetailResponse }) {
         {/* Horario de Atención */}
         <InfoCard title="4. HORARIO DE ATENCIÓN" className="mb-8" data-pdf-section="card-table" data-pdf-break-before="true">
           <div className="flex justify-between items-center mb-4">
-            <div className="text-sm text-slate-600">
+            <div className="text-sm text-slate-600 dark:text-slate-400">
               <span className="font-medium">Período de atención:</span> {horarios.length > 0 ? `${horarios[0].periodo} minutos` : "No definido"}
             </div>
             <div className="flex gap-4 text-sm">
               <div className="flex items-center gap-2">
                 <div className="w-4 h-4 bg-emerald-500 rounded"></div>
-                <span className="text-slate-600">Disponible</span>
+                <span className="text-slate-600 dark:text-slate-400">Disponible</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-4 h-4 bg-slate-100 border border-slate-300 rounded"></div>
-                <span className="text-slate-600">Cerrado</span>
+                <div className="w-4 h-4 bg-slate-100 dark:bg-slate-800/50 border border-slate-300 dark:border-slate-700 rounded"></div>
+                <span className="text-slate-600 dark:text-slate-400">Cerrado</span>
               </div>
             </div>
           </div>
@@ -525,7 +523,7 @@ function EnvironmentReport({ detail }: { detail: DetailResponse }) {
         <div className="hidden lg:block break-before-page" />
         
         <InfoCard title="5. ACTIVOS ASOCIADOS" className="mb-8" data-pdf-section="card-table" data-pdf-break-before="true">
-          <div className="mb-4 text-sm text-slate-600">
+          <div className="mb-4 text-sm text-slate-600 dark:text-slate-400">
             <span className="font-medium">Total de activos:</span> {activos.meta.total}
           </div>
           <AssetTableReport initialAssets={activos.items} />
@@ -599,7 +597,6 @@ function NotFoundState() {
  * Componente principal que carga los datos
  */
 function EnvironmentDetailContent({ id }: { id: string }) {
-  const router = useRouter();
   const [detail, setDetail] = useState<DetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
