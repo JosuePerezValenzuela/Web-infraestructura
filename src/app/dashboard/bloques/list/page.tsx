@@ -271,6 +271,7 @@ function BlockListPageContent() {
   const [items, setItems] = useState<BlockRow[]>([]); // Contendrá las filas visibles en la tabla.
   const [page, setPage] = useState(1); // Página actual que estamos mostrando.
   const [pages, setPages] = useState(1); // Cantidad total de páginas disponibles.
+  const [total, setTotal] = useState<number | null>(null);
   const [take, setTake] = useState(() => {
     const limitParam = searchParams.get("limit");
     return limitParam ? Number(limitParam) : TAKE;
@@ -589,6 +590,7 @@ async function loadBlocks() {
         setItems(Array.isArray(data.items) ? data.items : []); // Guardamos las filas recibidas.
         const totalFromMeta =
           typeof data.meta?.total === "number" ? data.meta.total : null;
+        setTotal(totalFromMeta);
         const takeFromMeta =
           typeof data.meta?.take === "number" && data.meta.take > 0
             ? data.meta.take
@@ -867,7 +869,7 @@ async function loadBlocks() {
         data={items}
         page={page}
         pages={pages}
-        total={items.length > 0 ? (page - 1) * take + items.length : undefined}
+        total={total ?? undefined}
         take={take}
         loading={isFetching}
         onPageChange={setPage}
