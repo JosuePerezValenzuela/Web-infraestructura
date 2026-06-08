@@ -102,8 +102,11 @@ export function DataTable<TData, TValue>({
       // Establecemos la altura máxima para que la tabla use scroll interno si el contenido desborda
       setMaxHeight(`${Math.max(250, espacioDisponible)}px`);
 
-      // h-12 en density compact mide aprox 48px por fila
-      const optimalTake = Math.max(5, Math.floor(espacioDisponible / 48));
+      // Restamos el alto aproximado del header de la tabla para calcular cuántas filas caben realmente
+      const headerHeight = density === "compact" ? 44 : 56;
+      const rowHeight = density === "compact" ? 48 : 64;
+      const espacioParaFilas = espacioDisponible - headerHeight;
+      const optimalTake = Math.max(5, Math.floor(espacioParaFilas / rowHeight));
       
       if (optimalTake !== take) {
         onTakeChange(optimalTake);
@@ -125,7 +128,7 @@ export function DataTable<TData, TValue>({
       clearTimeout(resizeTimer);
       window.removeEventListener("resize", handleResize);
     };
-  }, [take, onTakeChange]);
+  }, [take, onTakeChange, loading, data, density]);
 
   const rowHeightClass =
     density === "compact" ? "h-11 sm:h-12" : "h-14 sm:h-16";
