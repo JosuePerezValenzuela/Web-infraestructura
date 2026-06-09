@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState, useRef, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -32,7 +33,7 @@ import {
 import { apiFetch } from "@/lib/api";
 import { notify } from "@/lib/notify";
 
-const TAKE = 7;
+const DEFAULT_TAKE = 7;
 
 type FacultyCampus = {
   id: number;
@@ -80,12 +81,20 @@ type BlockedEntity = {
   activo?: boolean;
 };
 
-export default function FacultyListPage() {
+function FacultyListPageContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const page = Number(searchParams.get("page") || "1");
+  const take = Number(searchParams.get("limit") || String(DEFAULT_TAKE));
+  const searchParam = searchParams.get("search") || "";
+
   const [items, setItems] = useState<FacultyRow[]>([]);
-  const [page, setPage] = useState<number>(1);
   const [pages, setPages] = useState<number>(1);
   const [total, setTotal] = useState<number>(0);
-  const [search, setSearch] = useState<string>("");
+  const [search, setSearch] = useState(searchParam);
+  const [loading, setLoading] = useState(false);
+
   const [openCreate, setOpenCreate] = useState<boolean>(false);
   const [openEdit, setOpenEdit] = useState<boolean>(false);
   const [selectedFaculty, setSelectedFaculty] = useState<FacultyRow | null>(null);
@@ -99,14 +108,18 @@ export default function FacultyListPage() {
   const [conflictOpen, setConflictOpen] = useState(false);
   const [conflictTitle, setConflictTitle] = useState("");
 
-  const query = useMemo(() => search.trim(), [search]);
+  // Sync search input with URL searchParam
+  useEffect(() => {
+    setSearch(searchParam);
+  }, [searchParam]);
 
   const fetchData = useCallback(
     async (signal?: AbortSignal) => {
+      setLoading(true);
       const params = new URLSearchParams({
         page: String(page),
-        limit: String(TAKE),
-        ...(query ? { search: query } : {}),
+        limit: String(take),
+        ...(searchParam ? { search: searchParam } : {}),
       });
 
       try {
@@ -143,7 +156,7 @@ export default function FacultyListPage() {
         const takeFromMeta =
           typeof data.meta?.take === "number" && data.meta.take > 0
             ? data.meta.take
-            : TAKE;
+            : take;
         const pagesFromMeta =
           typeof data.meta?.pages === "number" && data.meta.pages > 0
             ? data.meta.pages
@@ -161,9 +174,11 @@ export default function FacultyListPage() {
           return;
         }
         console.error("Error al cargar facultades", error);
+      } finally {
+        setLoading(false);
       }
     },
-    [page, query]
+    [page, take, searchParam]
   );
 
   useEffect(() => {
@@ -171,6 +186,38 @@ export default function FacultyListPage() {
     void fetchData(controller.signal);
     return () => controller.abort();
   }, [fetchData]);
+
+  const debounceRef = useRef<NodeJS.Timeout | null>(null);
+
+  const handleSearchChange = (val: string) => {
+    setSearch(val);
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current);
+    }
+    debounceRef.current = setTimeout(() => {
+      const params = new URLSearchParams(window.location.search);
+      params.set("page", "1");
+      if (val.trim()) {
+        params.set("search", val.trim());
+      } else {
+        params.delete("search");
+      }
+      router.push(`?${params.toString()}`);
+    }, 500);
+  };
+
+  const handlePageChange = useCallback((nextPage: number) => {
+    const params = new URLSearchParams(window.location.search);
+    params.set("page", String(nextPage));
+    router.push(`?${params.toString()}`);
+  }, [router]);
+
+  const handleTakeChange = useCallback((nextTake: number) => {
+    const params = new URLSearchParams(window.location.search);
+    params.set("limit", String(nextTake));
+    params.set("page", "1");
+    router.push(`?${params.toString()}`);
+  }, [router]);
 
   function handleEdit(row: FacultyRow) {
     setSelectedFaculty(row);
@@ -222,9 +269,6 @@ export default function FacultyListPage() {
     setDeleting(true);
 
     try {
-      // DELETE /api/facultades/:id/campus/:campusId
-      // Elimina la relación específica entre facultad y campus.
-      // Si la facultad queda sin relaciones, también se elimina físicamente.
       await apiFetch(`/facultades/${facultyToDelete.id}/campus/${deleteCampusId}`, {
         method: "DELETE",
       });
@@ -241,11 +285,9 @@ export default function FacultyListPage() {
     } catch (err: unknown) {
       const error = err as ApiError;
 
-      // Cerrar el diálogo de confirmación
       setOpenDelete(false);
 
       if (error?.status === 409) {
-        // Conflicto: la relación tiene bloques dependientes
         const entities = extractBlockedEntities(error.raw);
 
         if (entities.length > 0) {
@@ -285,25 +327,23 @@ export default function FacultyListPage() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="umss-gap-layout">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-xl font-semibold">Facultades</h1>
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-primary">Gestión de Facultades</h1>
+        </div>
 
         <div className="flex w-full gap-2 sm:w-auto">
           <Input
-            placeholder="Buscar por codigo, nombre o campus"
+            placeholder="Buscar por código, nombre o campus..."
             value={search}
             onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-              const nextValue = event.target.value;
-              setSearch(nextValue);
-              if (page !== 1) {
-                setPage(1);
-              }
+              handleSearchChange(event.target.value);
             }}
             className="flex-1 min-w-[270px]"
           />
 
-          <Button onClick={() => setOpenCreate(true)}>
+          <Button onClick={() => setOpenCreate(true)} className="umss-btn-primary">
             <Plus className="mr-2 h-4 w-4" />
             Nueva facultad
           </Button>
@@ -316,9 +356,12 @@ export default function FacultyListPage() {
         page={page}
         pages={pages}
         total={total}
-        take={TAKE}
+        take={take}
         initialSorting={[{ id: "activo", desc: false }]}
-        onPageChange={setPage}
+        onPageChange={handlePageChange}
+        onTakeChange={handleTakeChange}
+        loading={loading}
+        customRowHeight={68}
       />
 
       {/* Modal para crear */}
@@ -339,7 +382,6 @@ export default function FacultyListPage() {
               submitLabel="Crear facultad"
               onCancel={() => setOpenCreate(false)}
               onSubmitSuccess={async () => {
-                setPage(1);
                 await fetchData();
                 setOpenCreate(false);
               }}
@@ -517,5 +559,13 @@ export default function FacultyListPage() {
         </AlertDialogContent>
       </AlertDialog>
     </div>
+  );
+}
+
+export default function FacultyListPage() {
+  return (
+    <Suspense fallback={<div className="p-4 text-sm text-muted-foreground">Cargando facultades...</div>}>
+      <FacultyListPageContent />
+    </Suspense>
   );
 }

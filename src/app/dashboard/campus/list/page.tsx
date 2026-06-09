@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState, useRef, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DataTable } from "@/components/data-table";
 import { campusColumns, type CampusRow } from "@/features/campus/list/columns";
-import { Plus, Building2 } from "lucide-react";
+import { Plus, Building2, X } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -26,14 +27,10 @@ import {
 } from "@/components/ui/alert-dialog";
 import CampusForm from "@/features/campus/CampusForm";
 import CampusEditForm from "@/features/campus/edit/CampusEditForm";
-import { X } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { notify } from "@/lib/notify";
-import { env } from "@/lib/env";
 
-const API_BASE = env.API_BASE_URL;
-
-const TAKE = 8;
+const DEFAULT_TAKE = 8;
 
 /** Error tipado devuelto por apiFetch */
 type ApiError = {
@@ -52,11 +49,20 @@ type BlockingFaculty = {
   activo: boolean;
 };
 
-export default function CampusListPage() {
+function CampusListPageContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const page = Number(searchParams.get("page") || "1");
+  const take = Number(searchParams.get("limit") || String(DEFAULT_TAKE));
+  const searchParam = searchParams.get("search") || "";
+
   const [items, setItems] = useState<CampusRow[]>([]);
-  const [page, setPage] = useState<number>(1);
   const [pages, setPages] = useState<number>(1);
-  const [search, setSearch] = useState<string>("");
+  const [total, setTotal] = useState<number>(0);
+  const [search, setSearch] = useState(searchParam);
+  const [loading, setLoading] = useState(false);
+
   const [open, setOpen] = useState(false);
   const [campusToEdit, setCampusToEdit] = useState<CampusRow | null>(null);
   const [editOpen, setEditOpen] = useState(false);
@@ -68,69 +74,102 @@ export default function CampusListPage() {
   const [conflictFaculties, setConflictFaculties] = useState<BlockingFaculty[]>([]);
   const [conflictOpen, setConflictOpen] = useState(false);
 
-  const query = useMemo(() => search.trim(), [search]);
+  // Sync search input with URL searchParam
+  useEffect(() => {
+    setSearch(searchParam);
+  }, [searchParam]);
 
-  async function fetchData(signal?: AbortSignal) {
-    try {
+  const fetchData = useCallback(
+    async (signal?: AbortSignal) => {
+      setLoading(true);
       const params = new URLSearchParams({
         page: String(page),
-        limit: String(TAKE),
-        ...(query ? { search: query } : {}),
+        limit: String(take),
+        ...(searchParam ? { search: searchParam } : {}),
       });
 
-      const res = await fetch(`${API_BASE}/campus?${params.toString()}`, {
-        signal,
-      });
+      try {
+        const data = await apiFetch<{
+          items: CampusRow[];
+          meta: {
+            page: number;
+            take?: number;
+            pages?: number;
+            total?: number;
+            hasNextPage?: boolean;
+            hasPreviousPage?: boolean;
+          };
+        }>(`/campus?${params.toString()}`, { signal });
 
-      if (!res.ok) {
-        console.error("Error cargando campus");
-        return;
+        setItems(data.items);
+        setTotal(typeof data.meta?.total === "number" ? data.meta.total : 0);
+        const totalFromMeta =
+          typeof data.meta?.total === "number" ? data.meta.total : null;
+        const takeFromMeta =
+          typeof data.meta?.take === "number" && data.meta.take > 0
+            ? data.meta.take
+            : take;
+        const pagesFromMeta =
+          typeof data.meta?.pages === "number" && data.meta.pages > 0
+            ? data.meta.pages
+            : null;
+        const pagesFromTotal =
+          totalFromMeta !== null
+            ? Math.max(1, Math.ceil(totalFromMeta / takeFromMeta))
+            : null;
+        const basePages = pagesFromMeta ?? pagesFromTotal ?? 1;
+        const resolvedPages =
+          data.meta?.hasNextPage && page >= basePages ? page + 1 : basePages;
+        setPages(resolvedPages);
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
+        console.error("Error cargando campus", error);
+      } finally {
+        setLoading(false);
       }
-
-      const data = (await res.json()) as {
-        items: CampusRow[];
-        meta: {
-          page: number;
-          take?: number;
-          pages?: number;
-          total?: number;
-          hasNextPage?: boolean;
-          hasPreviousPage?: boolean;
-        };
-      };
-
-      setItems(data.items);
-      setPage(typeof data.meta?.page === "number" ? data.meta.page : page);
-      const totalFromMeta =
-        typeof data.meta?.total === "number" ? data.meta.total : null;
-      const takeFromMeta =
-        typeof data.meta?.take === "number" && data.meta.take > 0
-          ? data.meta.take
-          : TAKE;
-      const pagesFromMeta =
-        typeof data.meta?.pages === "number" && data.meta.pages > 0
-          ? data.meta.pages
-          : null;
-      const pagesFromTotal =
-        totalFromMeta !== null
-          ? Math.max(1, Math.ceil(totalFromMeta / takeFromMeta))
-          : null;
-      const basePages = pagesFromMeta ?? pagesFromTotal ?? 1;
-      const resolvedPages =
-        data.meta?.hasNextPage && page >= basePages ? page + 1 : basePages;
-      setPages(resolvedPages);
-    } catch (err) {
-      if (err instanceof DOMException && err.name === "AbortError") {
-        return;
-      }
-    }
-  }
+    },
+    [page, take, searchParam]
+  );
 
   useEffect(() => {
     const controller = new AbortController();
     void fetchData(controller.signal);
     return () => controller.abort();
-  }, [page, query]);
+  }, [fetchData]);
+
+  const debounceRef = useRef<NodeJS.Timeout | null>(null);
+
+  const handleSearchChange = (val: string) => {
+    setSearch(val);
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current);
+    }
+    debounceRef.current = setTimeout(() => {
+      const params = new URLSearchParams(window.location.search);
+      params.set("page", "1");
+      if (val.trim()) {
+        params.set("search", val.trim());
+      } else {
+        params.delete("search");
+      }
+      router.push(`?${params.toString()}`);
+    }, 500);
+  };
+
+  const handlePageChange = useCallback((nextPage: number) => {
+    const params = new URLSearchParams(window.location.search);
+    params.set("page", String(nextPage));
+    router.push(`?${params.toString()}`);
+  }, [router]);
+
+  const handleTakeChange = useCallback((nextTake: number) => {
+    const params = new URLSearchParams(window.location.search);
+    params.set("limit", String(nextTake));
+    params.set("page", "1");
+    router.push(`?${params.toString()}`);
+  }, [router]);
 
   function handleEdit(row: CampusRow) {
     setCampusToEdit(row);
@@ -152,7 +191,6 @@ export default function CampusListPage() {
         method: "DELETE",
       });
 
-      // Éxito: 204 No Content
       notify.success({
         title: "Campus eliminado",
         description: "El registro se eliminó correctamente.",
@@ -162,14 +200,12 @@ export default function CampusListPage() {
       setDeleteOpen(false);
       setCampusToDelete(null);
     } catch (err: unknown) {
-      // Cerrar el diálogo de confirmación
       setDeleteOpen(false);
 
       const error = err as ApiError;
       const status = error?.status;
 
       if (status === 409) {
-        // Conflicto: el campus tiene facultades relacionadas
         const faculties: BlockingFaculty[] =
           error?.raw?.details
             ?.filter((d): d is { field: string; message: string; faculty: BlockingFaculty } => "faculty" in d)
@@ -187,13 +223,11 @@ export default function CampusListPage() {
           });
         }
       } else if (status === 404) {
-        // No encontrado
         notify.error({
           title: "Campus no encontrado",
           description: "El campus no existe o ya fue eliminado.",
         });
       } else {
-        // Otro error
         const description =
           error?.message ?? "Error desconocido al eliminar el campus.";
 
@@ -209,22 +243,21 @@ export default function CampusListPage() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="umss-gap-layout">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-xl font-semibold">Campus</h1>
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-primary">Gestión de Campus</h1>
+        </div>
 
         <div className="flex gap-2 w-full sm:w-auto">
           <Input
-            placeholder="Buscar por codigo, nombre o direccion"
+            placeholder="Buscar por código, nombre o dirección..."
             value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
+            onChange={(e) => handleSearchChange(e.target.value)}
             className="flex-1 min-w-[270px]"
           />
 
-          <Button onClick={() => setOpen(true)}>
+          <Button onClick={() => setOpen(true)} className="umss-btn-primary">
             <Plus className="mr-2 h-4 w-4" />
             Nuevo campus
           </Button>
@@ -236,31 +269,35 @@ export default function CampusListPage() {
         data={items}
         page={page}
         pages={pages}
-        onPageChange={setPage}
+        total={total}
+        take={take}
+        onPageChange={handlePageChange}
+        onTakeChange={handleTakeChange}
+        loading={loading}
       />
 
       {/* Modal para crear un campus */}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-3xl max-h-[90vh] max-w-full overflow-auto pb-2">
-          <DialogHeader>
-            <DialogTitle>Crear nuevo campus</DialogTitle>
-            <DialogClose
-              className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background 
-                   transition-opacity hover:opacity-100 focus:outline-none 
-                   focus:ring-2 focus:ring-ring focus:ring-offset-2"
-            >
-              <X className="h-4 w-4" />
-              <span className="sr-only">Cerrar</span>
-            </DialogClose>
-          </DialogHeader>
+        <DialogContent className="sm:max-w-3xl max-h-[90vh] max-w-full overflow-auto pb-2" showCloseButton={false}>
+          <div className="flex max-h-[90vh] flex-col">
+            <div className="flex items-center justify-between border-b px-6 py-3 mb-4">
+              <DialogHeader className="space-y-1 text-left">
+                <DialogTitle>Crear nuevo campus</DialogTitle>
+              </DialogHeader>
+              <DialogClose className="rounded-full p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground">
+                <X className="h-4 w-4" />
+                <span className="sr-only">Cerrar</span>
+              </DialogClose>
+            </div>
 
-          <CampusForm
-            submitLabel="Crear campus"
-            onSubmitSuccess={async () => {
-              await fetchData();
-              setOpen(false);
-            }}
-          />
+            <CampusForm
+              submitLabel="Crear campus"
+              onSubmitSuccess={async () => {
+                await fetchData();
+                setOpen(false);
+              }}
+            />
+          </div>
         </DialogContent>
       </Dialog>
 
@@ -272,29 +309,29 @@ export default function CampusListPage() {
           if (!value) setCampusToEdit(null);
         }}
       >
-        <DialogContent className="sm:max-w-3xl max-h-[90vh] max-w-full overflow-auto pb-2">
-          <DialogHeader>
-            <DialogTitle>Editar campus</DialogTitle>
-            <DialogClose
-              className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background 
-                   transition-opacity hover:opacity-100 focus:outline-none 
-                   focus:ring-2 focus:ring-ring focus:ring-offset-2"
-            >
-              <X className="h-4 w-4" />
-              <span className="sr-only">Cerrar</span>
-            </DialogClose>
-          </DialogHeader>
+        <DialogContent className="sm:max-w-3xl max-h-[90vh] max-w-full overflow-auto pb-2" showCloseButton={false}>
+          <div className="flex max-h-[90vh] flex-col">
+            <div className="flex items-center justify-between border-b px-6 py-3 mb-4">
+              <DialogHeader className="space-y-1 text-left">
+                <DialogTitle>Editar campus</DialogTitle>
+              </DialogHeader>
+              <DialogClose className="rounded-full p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground">
+                <X className="h-4 w-4" />
+                <span className="sr-only">Cerrar</span>
+              </DialogClose>
+            </div>
 
-          {campusToEdit && (
-            <CampusEditForm
-              campus={campusToEdit}
-              onSubmitSuccess={async () => {
-                await fetchData();
-                setEditOpen(false);
-                setCampusToEdit(null);
-              }}
-            />
-          )}
+            {campusToEdit && (
+              <CampusEditForm
+                campus={campusToEdit}
+                onSubmitSuccess={async () => {
+                  await fetchData();
+                  setEditOpen(false);
+                  setCampusToEdit(null);
+                }}
+              />
+            )}
+          </div>
         </DialogContent>
       </Dialog>
 
@@ -304,7 +341,7 @@ export default function CampusListPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Eliminar campus</AlertDialogTitle>
             <AlertDialogDescription>
-              Esta accion eliminara permanentemente el campus. Esta accion no se
+              Esta acción eliminará permanentemente el campus. Esta acción no se
               puede deshacer.
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -344,7 +381,7 @@ export default function CampusListPage() {
             </AlertDialogTitle>
             <AlertDialogDescription>
               Este campus tiene las siguientes facultades relacionadas.
-              Eliminalas antes de eliminar el campus.
+              Elimínalas antes de eliminar el campus.
             </AlertDialogDescription>
           </AlertDialogHeader>
 
@@ -399,5 +436,13 @@ export default function CampusListPage() {
         </AlertDialogContent>
       </AlertDialog>
     </div>
+  );
+}
+
+export default function CampusListPage() {
+  return (
+    <Suspense fallback={<div className="p-4 text-sm text-muted-foreground">Cargando campus...</div>}>
+      <CampusListPageContent />
+    </Suspense>
   );
 }

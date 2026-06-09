@@ -50,6 +50,7 @@ type Props<TData, TValue> = {
     action?: React.ReactNode;
   };
   loading?: boolean;
+  customRowHeight?: number;
 }
 
 export function DataTable<TData, TValue>({
@@ -68,6 +69,7 @@ export function DataTable<TData, TValue>({
   initialSorting = [],
   emptyState,
   loading = false,
+  customRowHeight,
 }: Props<TData, TValue>) {
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>({});
@@ -126,7 +128,8 @@ export function DataTable<TData, TValue>({
       // Restamos el alto aproximado del header de la tabla y un buffer de 8px para bordes/paddings,
       // redondeando estrictamente hacia abajo para evitar que se genere scroll vertical en la tabla
       const headerHeight = density === "compact" ? 44 : 56;
-      const rowHeight = density === "compact" ? 53 : 68;
+      const defaultRowHeight = density === "compact" ? 53 : 68;
+      const rowHeight = customRowHeight ?? defaultRowHeight;
       const espacioParaFilas = espacioDisponible - headerHeight - 8;
       const optimalTake = Math.max(5, Math.floor(espacioParaFilas / rowHeight));
       
@@ -147,7 +150,7 @@ export function DataTable<TData, TValue>({
       clearTimeout(timer);
       window.removeEventListener("resize", handleResize);
     };
-  }, [take, onTakeChange, loading, data, density]);
+  }, [take, onTakeChange, loading, data, density, customRowHeight]);
 
   const rowHeightClass =
     density === "compact" ? "h-11 sm:h-12" : "h-14 sm:h-16";
@@ -162,7 +165,7 @@ export function DataTable<TData, TValue>({
 
       {/* Loading skeleton */}
       {loading ? (
-        <div style={{ maxHeight }} className="rounded-md border overflow-auto min-h-[250px]">
+        <div style={{ maxHeight }} className="rounded-md border overflow-auto">
           <Table className="min-w-full">
             <TableHeader className="sticky top-0">
               <TableRow className="bg-primary/5 text-primary dark:text-white border-b border-border">
@@ -199,7 +202,7 @@ export function DataTable<TData, TValue>({
           </Table>
         </div>
       ) : (
-        <div style={{ maxHeight }} className="rounded-md border overflow-auto min-h-[250px]">
+        <div style={{ maxHeight }} className="rounded-md border overflow-auto">
           <Table className="min-w-full">
             {/* Encabezado sticky */}
             <TableHeader className="sticky top-0">

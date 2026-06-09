@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CHART_PALETTES, CHART_COLOR_ARRAY } from "@/config/dashboard-colors";
+import { useDashboardColors } from "@/config/dashboard-colors";
 
 const ReactECharts = dynamic(() => import("echarts-for-react"), {
   ssr: false,
@@ -27,8 +27,8 @@ export function DistributionChartCard({
   loading = false,
   height = 450,
 }: DistributionChartCardProps) {
-  // Usar paleta de distribución (primeros 10 colores de la paleta)
-  const colorList = CHART_PALETTES.distribution;
+  const { palettes, textColor, mutedTextColor, borderColor } = useDashboardColors();
+  const colorList = palettes.distribution;
 
   const { option, legendItems } = useMemo(() => {
     if (loading || !data.length) return { option: null, legendItems: [] };
@@ -104,22 +104,22 @@ export function DistributionChartCard({
         },
         xAxis: {
           type: "value",
-          splitLine: { lineStyle: { type: "dashed", opacity: 0.2, color: "var(--border)" } },
-          axisLabel: { color: "var(--muted-foreground)" },
+          splitLine: { lineStyle: { type: "dashed", opacity: 0.2, color: borderColor } },
+          axisLabel: { color: mutedTextColor },
         },
         yAxis: {
           type: "category",
           data: campusNames,
           axisTick: { show: false },
-          axisLine: { lineStyle: { color: "var(--border)" } },
-          axisLabel: { color: "var(--foreground)", fontWeight: 500 },
+          axisLine: { lineStyle: { color: borderColor } },
+          axisLabel: { color: textColor, fontWeight: 500 },
         },
         series,
         color: colorList,
       },
       legendItems,
     };
-  }, [data, loading, colorList]);
+  }, [data, loading, colorList, textColor, mutedTextColor, borderColor]);
 
   return (
     <div className="rounded-xl border bg-card p-4 shadow-sm transition-shadow hover:shadow-md">

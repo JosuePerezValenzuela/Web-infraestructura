@@ -320,23 +320,40 @@
 }
 
 /* --- ANIMACIONES PARA DIALOG Y ALERT DIALOG (CSS PURO + RADIX) --- */
+
+/* Overlay: fade + backdrop blur */
 @keyframes umss-overlay-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes umss-overlay-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-
-@keyframes umss-content-in {
   from {
     opacity: 0;
-    scale: 0.95;
+    backdrop-filter: blur(0);
   }
   to {
     opacity: 1;
+    backdrop-filter: blur(8px);
+  }
+}
+
+@keyframes umss-overlay-out {
+  from {
+    opacity: 1;
+    backdrop-filter: blur(8px);
+  }
+  to {
+    opacity: 0;
+    backdrop-filter: blur(0);
+  }
+}
+
+/* Content: scale + subtle vertical shift — spring-like overshoot curve */
+@keyframes umss-content-in {
+  from {
+    opacity: 0;
+    translate: -50% -49%;
+    scale: 0.97;
+  }
+  to {
+    opacity: 1;
+    translate: -50% -50%;
     scale: 1;
   }
 }
@@ -344,30 +361,47 @@
 @keyframes umss-content-out {
   from {
     opacity: 1;
+    translate: -50% -50%;
     scale: 1;
   }
   to {
     opacity: 0;
-    scale: 0.95;
+    translate: -50% -49%;
+    scale: 0.97;
   }
 }
 
+/* Overlay — open */
 [data-slot="dialog-overlay"][data-state="open"],
 [data-slot="alert-dialog-overlay"][data-state="open"] {
-  animation: umss-overlay-in 200ms ease-out;
+  animation: umss-overlay-in 400ms cubic-bezier(0.16, 1, 0.3, 1);
+  backdrop-filter: blur(8px);
 }
 
+/* Overlay — closed */
 [data-slot="dialog-overlay"][data-state="closed"],
 [data-slot="alert-dialog-overlay"][data-state="closed"] {
-  animation: umss-overlay-out 150ms ease-in forwards;
+  animation: umss-overlay-out 250ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* Content — open: luxurious, smooth entry */
 [data-slot="dialog-content"][data-state="open"],
 [data-slot="alert-dialog-content"][data-state="open"] {
-  animation: umss-content-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: umss-content-in 400ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Content — closed: smooth, non-abrupt exit */
 [data-slot="dialog-content"][data-state="closed"],
 [data-slot="alert-dialog-content"][data-state="closed"] {
-  animation: umss-content-out 150ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: umss-content-out 250ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Reduced motion: instant open/close, no animation */
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="dialog-overlay"],
+  [data-slot="alert-dialog-overlay"],
+  [data-slot="dialog-content"],
+  [data-slot="alert-dialog-content"] {
+    animation-duration: 0ms !important;
+  }
 }

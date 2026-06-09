@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CHART_PALETTES } from "@/config/dashboard-colors";
+import { useDashboardColors } from "@/config/dashboard-colors";
 
 const ReactECharts = dynamic(() => import("echarts-for-react"), {
   ssr: false,
@@ -18,7 +18,8 @@ type DonutKpiCardProps = {
 };
 
 export function DonutKpiCard({ title, data, loading = false }: DonutKpiCardProps) {
-  const [activeColor, inactiveColor] = CHART_PALETTES.donut;
+  const { palettes, textColor } = useDashboardColors();
+  const [activeColor, inactiveColor] = palettes.donut;
 
   const total = useMemo(() => data.reduce((acc, curr) => acc + (curr.value ?? 0), 0), [data]);
   
@@ -81,13 +82,13 @@ export function DonutKpiCard({ title, data, loading = false }: DonutKpiCardProps
         style: {
           text: total.toLocaleString(),
           textAlign: "center",
-          fill: "var(--foreground)",
+          fill: textColor,
           fontSize: 18,
           fontWeight: "bold",
         },
       },
     };
-  }, [data, title, total, activeColor, inactiveColor]);
+  }, [data, title, total, activeColor, inactiveColor, textColor]);
 
   if (loading) {
     return (
@@ -115,13 +116,13 @@ export function DonutKpiCard({ title, data, loading = false }: DonutKpiCardProps
         
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
-            <div className="h-2 w-2 rounded-full bg-primary" />
+            <div className="h-2 w-2 rounded-full" style={{ backgroundColor: activeColor }} />
             <p className="text-[11px] text-muted-foreground">
               <span className="font-bold text-foreground">{activos.toLocaleString()}</span> Disponibles
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <div className="h-2 w-2 rounded-full bg-chart-3" />
+            <div className="h-2 w-2 rounded-full" style={{ backgroundColor: inactiveColor }} />
             <p className="text-[11px] text-muted-foreground">
               <span className="font-bold text-foreground">{inactivos.toLocaleString()}</span> Inactivos
             </p>

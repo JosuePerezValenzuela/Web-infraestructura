@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CHART_PALETTES } from "@/config/dashboard-colors";
+import { useDashboardColors } from "@/config/dashboard-colors";
 
 const ReactECharts = dynamic(() => import("echarts-for-react"), {
   ssr: false,
@@ -22,8 +22,8 @@ export function CapacityKpiCard({
   examen,
   loading = false,
 }: CapacityKpiCardProps) {
-  // Extraer colores de la paleta de capacidad
-  const [examenColor, totalColor] = CHART_PALETTES.capacity;
+  const { palettes, textColor, mutedTextColor } = useDashboardColors();
+  const [examenColor, totalColor] = palettes.capacity;
 
   const option = useMemo(() => {
     return {
@@ -50,7 +50,7 @@ export function CapacityKpiCard({
         axisTick: { show: false },
         axisLabel: {
           fontSize: 11,
-          color: "var(--muted-foreground)",
+          color: mutedTextColor,
           fontWeight: 500,
         },
       },
@@ -80,12 +80,12 @@ export function CapacityKpiCard({
             formatter: (params: any) => params.value.toLocaleString(),
             fontSize: 11,
             fontWeight: "bold",
-            color: "var(--foreground)",
+            color: textColor,
           },
         },
       ],
     };
-  }, [total, examen, examenColor, totalColor]);
+  }, [total, examen, examenColor, totalColor, textColor, mutedTextColor]);
 
   if (loading) {
     return (

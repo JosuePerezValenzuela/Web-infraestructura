@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CHART_PALETTES } from "@/config/dashboard-colors";
+import { useDashboardColors } from "@/config/dashboard-colors";
 
 const ReactECharts = dynamic(() => import("echarts-for-react"), {
   ssr: false,
@@ -27,7 +27,8 @@ export function PieChartCard({
   loading = false,
   height = 350,
 }: PieChartCardProps) {
-  const colorList = CHART_PALETTES.distribution;
+  const { palettes, textColor, mutedTextColor } = useDashboardColors();
+  const colorList = palettes.distribution;
 
   const option = useMemo(() => {
     if (loading || !data.length) return null;
@@ -48,7 +49,7 @@ Porcentaje: ${params.percent.toFixed(1)}%`;
         orient: "horizontal",
         bottom: 0,
         textStyle: {
-          color: "var(--muted-foreground)",
+          color: mutedTextColor,
           fontSize: 11,
         },
         icon: "circle",
@@ -78,7 +79,7 @@ Porcentaje: ${params.percent.toFixed(1)}%`;
             show: true,
             position: "outside",
             formatter: "{b}\n{c}",
-            color: "var(--foreground)",
+            color: textColor,
             fontSize: 11,
             fontWeight: 500,
             lineHeight: 16,
@@ -109,7 +110,7 @@ Porcentaje: ${params.percent.toFixed(1)}%`;
         },
       ],
     };
-  }, [data, loading, colorList]);
+  }, [data, loading, colorList, textColor, mutedTextColor]);
 
   return (
     <div className="rounded-xl border bg-card p-5 shadow-sm transition-all hover:shadow-md">

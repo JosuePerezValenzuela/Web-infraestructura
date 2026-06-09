@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getRankingColor } from "@/config/dashboard-colors";
+import { useDashboardColors } from "@/config/dashboard-colors";
 
 const ReactECharts = dynamic(() => import("echarts-for-react"), {
   ssr: false,
@@ -28,6 +28,8 @@ export function RankingChartCard({
   loading = false,
   height = 350,
 }: RankingChartCardProps) {
+  const { getRankingColor, textColor, mutedTextColor, borderColor } = useDashboardColors();
+  
   // Color resuelto automáticamente si no se provee (usando paleta centralizada)
   const resolvedColor = color ?? getRankingColor(valueKey);
 
@@ -63,11 +65,11 @@ export function RankingChartCard({
           lineStyle: {
             type: "dashed",
             opacity: 0.2,
-            color: "var(--border)"
+            color: borderColor
           }
         },
         axisLabel: {
-          color: "var(--muted-foreground)",
+          color: mutedTextColor,
           fontSize: 10,
         }
       },
@@ -76,10 +78,10 @@ export function RankingChartCard({
         data: sortedData.map((d) => d.nombre),
         axisTick: { show: false },
         axisLine: {
-          lineStyle: { color: "var(--border)" }
+          lineStyle: { color: borderColor }
         },
         axisLabel: {
-          color: "var(--foreground)",
+          color: textColor,
           fontSize: 11,
           fontWeight: 500,
           width: 100,
@@ -100,7 +102,7 @@ export function RankingChartCard({
             show: true,
             position: "right",
             formatter: (params: any) => params.value.toLocaleString(),
-            color: "var(--foreground)",
+            color: textColor,
             fontSize: 11,
             fontWeight: "bold",
             distance: 10
@@ -113,7 +115,7 @@ export function RankingChartCard({
         },
       ],
     };
-  }, [data, valueKey, seriesName, resolvedColor, loading]);
+  }, [data, valueKey, seriesName, resolvedColor, loading, textColor, mutedTextColor, borderColor]);
 
   return (
     <div className="rounded-xl border bg-card p-5 shadow-sm transition-all hover:shadow-md">

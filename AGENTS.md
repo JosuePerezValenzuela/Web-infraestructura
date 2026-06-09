@@ -112,4 +112,4 @@ Componentes atómicos basados en shadcn/ui y estilizados para el proyecto:
 
 ## 6. Pendientes de Implementación
 
-- **Take Dinámico en Listados:** Actualmente, las vistas de **Ambientes** (`src/app/dashboard/ambientes/list/page.tsx`) y **Bloques** (`src/app/dashboard/bloques/list/page.tsx`) tienen totalmente integrado el cálculo del `take` dinámico de la tabla en base al viewport. Está **PENDIENTE** replicar este patrón en las demás páginas de listado del dashboard (Campus, Facultades, Activos, Tipos de ambiente, etc.) para que reaccionen al evento de resize y actualicen la URL.
+- **Take Dinámico en Listados:** Actualmente, las vistas de **Ambientes** (`src/app/dashboard/ambientes/list/page.tsx`), **Bloques** (`src/app/dashboard/bloques/list/page.tsx`), **Facultades** (`src/app/dashboard/facultades/list/page.tsx`) y **Campus** (`src/app/dashboard/campus/list/page.tsx`) tienen totalmente integrado el cálculo del `take` dinámico de la tabla en base al viewport. Está **PENDIENTE** replicar este patrón en las demás páginas de listado del dashboard (Activos, Tipos de ambiente, etc.) para que reaccionen al evento de resize y actualicen la URL.
