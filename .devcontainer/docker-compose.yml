@@ -13,7 +13,7 @@ services:
       NEXT_TELEMETRY_DISABLED: 1
 
     ports:
-      - "8002:8002"
+      - "8000:8000"
 
     # Mantener el container vivo para desarrollo
     command: sleep infinity
