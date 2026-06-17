@@ -88,6 +88,7 @@ export async function downloadInventoryReport({
     headers: {
       Accept: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     },
+    credentials: "include",
     signal,
   });
 

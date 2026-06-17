@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
@@ -93,19 +93,8 @@ export default function EnvironmentTypeListPage() {
         ...(query ? { search: query } : {}),
       });
 
-      // Realizamos la peticion GET al endpoint publico configurado.
-      const res = await fetch(
-        `${API_BASE}/tipo_ambientes?${params.toString()}`,
-        { signal }
-      );
-
-      // Si el backend responde con error simplemente abandonamos el flujo.
-      if (!res.ok) {
-        return;
-      }
-
-      // Interpretamos el cuerpo como JSON siguiendo el contrato documentado.
-      const data = (await res.json()) as {
+      // Realizamos la peticion GET al endpoint usando el cliente centralizado.
+      const data = await apiFetch<{
         items: EnvironmentTypeRow[];
         meta: {
           page: number;
@@ -115,7 +104,7 @@ export default function EnvironmentTypeListPage() {
           hasNextPage?: boolean;
           hasPreviousPage?: boolean;
         };
-      };
+      }>(`/tipo_ambientes?${params.toString()}`, { signal });
 
       // Actualizamos la tabla con las filas recibidas.
       setItems(data.items);

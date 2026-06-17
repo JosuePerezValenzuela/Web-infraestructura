@@ -87,16 +87,8 @@ export default function BlockTypeListPage() {
         ...(query ? { search: query } : {}),
       });
 
-      const res = await fetch(`${API_BASE}/tipo_bloques?${params.toString()}`, {
-        signal,
-      });
-
-      if (!res.ok) {
-        return;
-      }
-
-      // Transformamos la respuesta en JSON siguiendo el formato del backend.
-      const data = (await res.json()) as {
+      // Realizamos la peticion GET al endpoint usando el cliente centralizado.
+      const data = await apiFetch<{
         items: BlockTypeRow[];
         meta: {
           page: number;
@@ -106,7 +98,7 @@ export default function BlockTypeListPage() {
           hasNextPage?: boolean;
           hasPreviousPage?: boolean;
         };
-      };
+      }>(`/tipo_bloques?${params.toString()}`, { signal });
 
       // Actualizamos la tabla con los elementos recibidos.
       setItems(data.items);

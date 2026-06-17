@@ -8,6 +8,7 @@ export async function apiFetch<T>(path: string, opts: Options = {}): Promise <T>
     const { json, headers, ...rest } = opts;
 
     const res = await fetch(`${API_BASE}${path}`, {
+        credentials: "include",
         ...rest,
         headers: {
             'Content-Type': 'application/json',

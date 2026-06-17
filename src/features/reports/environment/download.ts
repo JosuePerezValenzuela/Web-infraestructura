@@ -77,6 +77,7 @@ export async function downloadEnvironmentReport({
   const response = await fetch(url, {
     method: "GET",
     headers: { Accept: acceptHeader },
+    credentials: "include",
     signal,
   });
 
