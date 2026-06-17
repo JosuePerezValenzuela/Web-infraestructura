@@ -53,6 +53,7 @@ const CARD_SECTIONS = [
     href: "/dashboard/ambientes/list",
     color: "text-emerald-500 bg-emerald-500/10",
   },
+  /*
   {
     label: "Activos",
     description: "Inventariado de bienes, equipos y mobiliarios del campus.",
@@ -60,6 +61,7 @@ const CARD_SECTIONS = [
     href: "/dashboard/activos/list",
     color: "text-amber-500 bg-amber-500/10",
   },
+  */
   {
     label: "Clasificadores",
     description: "Configuración de tipos de ambientes, bloques e indicadores.",
@@ -92,7 +94,7 @@ function HomeContent() {
       {/* Hero Header */}
       <div className="text-center max-w-3xl mb-12">
         <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-primary dark:text-white bg-clip-text">
-          Sistema de Infraestructura UMSS
+          Sistema de Información Académica
         </h1>
         <p className="mt-4 text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
           Plataforma centralizada para la administración, inventariado de la Universidad Mayor de San Simón.
@@ -168,7 +170,7 @@ function HomeContent() {
           </div>
           <h3 className="text-lg font-bold text-foreground">Acceso Restringido</h3>
           <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
-            Inicie sesión con sus credenciales institucionales para acceder a los módulos de gestión, reportes e inventariados del sistema de infraestructura.
+            Inicie sesión con sus credenciales institucionales para acceder a los módulos de gestión, reportes e inventariados del sistema de información académica.
           </p>
 
           <button onClick={login} className="umss-btn-primary w-full mt-6 py-5 text-sm">

@@ -67,7 +67,7 @@ function createFooter(pageNum: number, totalPages: number): HTMLElement {
   pageText.textContent = `Página ${pageNum} de ${totalPages}`;
 
   const systemText = document.createElement("span");
-  systemText.textContent = "Gestión de Infraestructura";
+  systemText.textContent = "Sistema de Información Académica";
 
   div.appendChild(pageText);
   div.appendChild(systemText);

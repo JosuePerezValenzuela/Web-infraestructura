@@ -20,7 +20,7 @@ export interface ReportHeaderProps {
   institutionName?: string;
   /**
    * Nombre del sistema que genera el reporte
-   * Ejemplo: "Gestión de Infraestructura Académica"
+   * Ejemplo: "Sistema de Información Académica"
    */
   systemName?: string;
   /**

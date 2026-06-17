@@ -395,7 +395,7 @@ function EnvironmentReport({ detail }: { detail: DetailResponse }) {
           <ReportHeader
             logoSrc="/logo_UMSS.png"
             institutionName="Universidad Mayor de San Simón"
-            systemName="Gestión de Infraestructura"
+            systemName="Sistema de Información Académica"
             generatedAt={new Date()}
           />
         </div>
@@ -532,7 +532,7 @@ function EnvironmentReport({ detail }: { detail: DetailResponse }) {
         {/* Pie de página del informe - solo visible en PDF */}
         <div className="hidden report-footer">
           <ReportFooter
-            systemName="Gestión de Infraestructura"
+            systemName="Sistema de Información Académica"
             currentPage={1}
             totalPages={1}
           />

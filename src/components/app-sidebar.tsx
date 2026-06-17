@@ -73,7 +73,7 @@ export default function AppSidebar() {
                 isHovered ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-4 pointer-events-none absolute"
               }`}>
                 <span className="text-xs font-black text-[#001B47] dark:text-white leading-none uppercase tracking-wide">
-                  Infraestructura
+                  Info. Académica
                 </span>
                 <span className="text-[11px] font-bold text-[#BC000C]">SAN SIMÓN</span>
               </div>

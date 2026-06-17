@@ -333,6 +333,7 @@ export function environmentColumns(
             <Clock3 className="h-4 w-4" aria-hidden />
           </Button>
 
+          {/*
           <Button
             type="button"
             variant="ghost"
@@ -343,6 +344,7 @@ export function environmentColumns(
           >
             <Link2 className="h-4 w-4" aria-hidden />
           </Button>
+          */}
 
           <Button
             type="button"

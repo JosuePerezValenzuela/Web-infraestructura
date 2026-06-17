@@ -117,7 +117,7 @@ type HeaderData = {
 const DEFAULT_HEADER: HeaderData = {
   logoSrc: "/logo_UMSS.png",
   institutionName: "Universidad Mayor de San Simón",
-  systemName: "Gestión de Infraestructura",
+  systemName: "Sistema de Información Académica",
   generatedAt: new Date(),
 };
 
@@ -381,6 +381,7 @@ export async function generateInventoryPdf(
   const response = await fetch(url, {
     method: "GET",
     headers: { Accept: "application/json" },
+    credentials: "include",
   });
 
   if (!response.ok) {

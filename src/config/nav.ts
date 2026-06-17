@@ -38,11 +38,13 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: House,
         href: `/dashboard/ambientes/list`
     },
+    /*
     {
         label: 'Activos',
         icon: ToolCase,
         href: `/dashboard/activos/list`
     },
+    */
     {
         label: 'Clasificadores',
         icon: Shapes,

@@ -18,7 +18,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Infraestructura",
+  title: "Sistema de Información Académica",
   description: "UMSS",
 };
 
