@@ -1,0 +1,65 @@
+# openspec/config.yaml
+schema: spec-driven
+
+context: |
+  Tech stack: Next.js 15 (App Router) + React 19 + TypeScript strict + Tailwind CSS 4 + shadcn/ui (Radix) + TanStack Table + Leaflet
+  Architecture: Ports & Adapters (Hexagonal) via lib/api.ts, Scope Rule (Global vs Local), shadcn/ui in src/components/ui/
+  Testing: Vitest 3 (jsdom) + @testing-library/react + @testing-library/jest-dom + Playwright 1.56 (E2E)
+  Style: ESLint 9 (next/core-web-vitals) + TypeScript strict + Tailwind CSS 4 utilities
+  Package manager: pnpm
+
+strict_tdd: true
+
+testing:
+  unit:
+    runner: vitest
+    command: pnpm test
+    framework: vitest 3.2.4
+    environment: jsdom
+    setup: test/setup.ts
+    coverage: v8
+    files: 30 test files, 129 assertions
+  integration:
+    runner: vitest
+    command: pnpm test
+    libraries:
+      - "@testing-library/react"
+      - "@testing-library/jest-dom"
+      - "@testing-library/user-event"
+  e2e:
+    runner: playwright
+    command: pnpm test:e2e
+    framework: "@playwright/test 1.56"
+    spec_dir: tests/e2e/
+    files: 4 spec files, 27 assertions
+    browser: chromium
+    web_server: pnpm dev auto-start
+
+rules:
+  proposal:
+    - Include rollback plan for risky changes
+    - Describe affected features and components
+  specs:
+    - Use Given/When/Then for scenarios
+    - Use RFC 2119 keywords (MUST, SHALL, SHOULD, MAY)
+  design:
+    - Include sequence diagrams for complex flows
+    - Document architecture decisions with rationale
+    - Reference existing AGENTS.md conventions
+  tasks:
+    - Group by phase, use hierarchical numbering
+    - Keep tasks completable in one session
+  apply:
+    tdd: true
+    test_command: pnpm test
+    - Follow existing code patterns (Ports & Adapters, Scope Rule)
+    - Run pnpm lint before committing
+    - Use existing @utility classes from globals.css
+  verify:
+    test_command: pnpm test
+    test:e2e_command: pnpm test:e2e
+    build_command: pnpm build
+    coverage_threshold: 0
+    - Verify all layers: unit, integration, E2E
+  archive:
+    - Warn before merging destructive deltas
