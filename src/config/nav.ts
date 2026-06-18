@@ -4,6 +4,7 @@ import {
   Layers3,
   Layers2,
   House,
+  Map,
   ToolCase,
   Shapes,
   LayoutDashboard,
@@ -17,6 +18,11 @@ export const NAV_GROUPS: NavGroup[] = [
         label: "Dashboard",
         icon: LayoutDashboard,
         href: `/dashboard/campus`,
+    },
+    {
+        label: "Mapa",
+        icon: Map,
+        href: `/dashboard/mapa`,
     },
     {
         label: "Campus",

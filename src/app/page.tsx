@@ -9,6 +9,7 @@ import {
   Layers3,
   Layers2,
   House,
+  Map,
   Briefcase,
   Shapes,
   LayoutDashboard,
@@ -24,6 +25,13 @@ const CARD_SECTIONS = [
     icon: LayoutDashboard,
     href: "/dashboard/campus",
     color: "text-blue-500 bg-blue-500/10",
+  },
+  {
+    label: "Mapa",
+    description: "Exploración geográfica interactiva de campus, bloques y ambientes.",
+    icon: Map,
+    href: "/dashboard/mapa",
+    color: "text-teal-500 bg-teal-500/10",
   },
   {
     label: "Campus",
