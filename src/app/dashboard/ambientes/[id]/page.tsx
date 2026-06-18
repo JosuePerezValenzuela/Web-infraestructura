@@ -8,7 +8,6 @@ import {
   Ruler,
   Users,
   Clock,
-  Package,
   GraduationCap,
   Home,
   School,
@@ -18,24 +17,14 @@ import {
   Maximize2,
   Layers,
 } from "lucide-react";
-import { useReactTable, getCoreRowModel, getSortedRowModel, flexRender, type ColumnDef, type SortingState } from "@tanstack/react-table";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { DataTableColumnHeader } from "@/components/data-table-column-header";
 import { ReportHeader, ReportFooter } from "@/components/ui/report-layout";
 import { apiFetch } from "@/lib/api";
 import { notify } from "@/lib/notify";
+import { useAuth } from "@/hooks/use-auth";
 import { EnvironmentReportAction } from "@/features/reports/environment/EnvironmentReportAction";
 
 type Props = {
@@ -108,21 +97,7 @@ function toMinutes(time: string): number {
   return h * 60 + m;
 }
 
-function toTimeString(totalMinutes: number): string {
-  const h = Math.floor(totalMinutes / 60).toString().padStart(2, "0");
-  const m = (totalMinutes % 60).toString().padStart(2, "0");
-  return `${h}:${m}`;
-}
 
-function buildSlots(start: string, end: string, period: number): string[] {
-  const startMinutes = toMinutes(start);
-  const endMinutes = toMinutes(end);
-  const slots: string[] = [];
-  for (let current = startMinutes; current <= endMinutes - period; current += period) {
-    slots.push(toTimeString(current));
-  }
-  return slots;
-}
 
 /**
  * Componente: InfoRow
@@ -168,32 +143,27 @@ function InfoCard({ title, children, className = "", ...props }: { title: string
  * Tabla de horarios formateada para informe
  */
 function ScheduleTable({ horarios }: { horarios: Horario[] }) {
-  const aperturaMasBaja = useMemo(() => {
-    if (horarios.length === 0) return "07:00";
-    return horarios.reduce((min, h) => toMinutes(h.apertura) < toMinutes(min) ? h.apertura : min, horarios[0].apertura);
-  }, [horarios]);
+  // Agrupar horarios por día de la semana (0: Lunes, ..., 6: Domingo)
+  const groupedByDay = useMemo(() => {
+    const groups: { [key: number]: Horario[] } = {};
+    for (let i = 0; i < 7; i++) {
+      groups[i] = [];
+    }
 
-  const cierreMasAlto = useMemo(() => {
-    if (horarios.length === 0) return "21:00";
-    return horarios.reduce((max, h) => toMinutes(h.cierre) > toMinutes(max) ? h.cierre : max, horarios[0].cierre);
-  }, [horarios]);
-
-  const periodo = useMemo(() => {
-    if (horarios.length === 0) return 45;
-    return horarios[0].periodo;
-  }, [horarios]);
-
-  const slots = useMemo(() => buildSlots(aperturaMasBaja, cierreMasAlto, periodo), [aperturaMasBaja, cierreMasAlto, periodo]);
-
-  const isCellActive = (diaIndex: number, slot: string): boolean => {
-    return horarios.some(h => {
-      if (h.dia !== diaIndex) return false;
-      const aperturaMin = toMinutes(h.apertura);
-      const cierreMin = toMinutes(h.cierre);
-      const slotMin = toMinutes(slot);
-      return slotMin >= aperturaMin && slotMin < cierreMin;
+    horarios.forEach((h) => {
+      const dIndex = h.dia;
+      if (groups[dIndex]) {
+        groups[dIndex].push(h);
+      }
     });
-  };
+
+    // Ordenar los intervalos de cada día por hora de apertura
+    for (let i = 0; i < 7; i++) {
+      groups[i].sort((a, b) => toMinutes(a.apertura) - toMinutes(b.apertura));
+    }
+
+    return groups;
+  }, [horarios]);
 
   if (horarios.length === 0) {
     return (
@@ -205,156 +175,40 @@ function ScheduleTable({ horarios }: { horarios: Horario[] }) {
   }
 
   return (
-    <div className="overflow-x-auto">
-      <Table className="w-full text-sm min-w-[700px]">
-        <TableHeader>
-          <TableRow className="bg-slate-100 dark:bg-slate-800/80">
-            <TableHead className="text-center font-semibold text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 w-20">Hora</TableHead>
-            {DAY_NAMES.map((day) => {
-              return (
-                <TableHead
-                  key={day}
-                  className="text-center font-semibold text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 min-w-[80px]"
-                >
-                  {day}
-                </TableHead>
-              );
-            })}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {slots.map((slot) => (
-            <TableRow key={slot} data-pdf-row="schedule">
-              <TableCell className="text-center font-mono font-medium border border-slate-300 dark:border-slate-700 p-2 w-20 text-slate-800 dark:text-slate-200">
-                {slot}
-              </TableCell>
-              {DAY_NAMES.map((_, diaIndex) => {
-                const active = isCellActive(diaIndex, slot);
-                return (
-                  <TableCell key={diaIndex} className="text-center border border-slate-300 dark:border-slate-700 p-1 min-w-[80px]">
-                    <div
-                      className={`h-6 rounded mx-auto w-full ${active ? "bg-emerald-500" : "bg-slate-100 dark:bg-slate-800/50"}`}
-                    />
-                  </TableCell>
-                );
-              })}
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
-  );
-}
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {DAY_NAMES.slice(0, 6).map((dayName, index) => {
+        const dayHorarios = groupedByDay[index] || [];
+        const isOpen = dayHorarios.length > 0;
 
-/**
- * Componente: AssetTableReport
- * Tabla de activos formateada para informe
- */
-function AssetTableReport({ initialAssets }: { initialAssets: ActivoItem[] }) {
-  const [data] = useState<ActivoItem[]>(
-    initialAssets.map(item => ({ ...item, nia: Number(item.nia) }))
-  );
-  const [search, setSearch] = useState("");
-  const [sorting, setSorting] = useState<SortingState>([{ id: "nia", desc: false }]);
-
-  const filteredData = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    if (!term) return data;
-    return data.filter(item =>
-      String(item.nia).includes(term) ||
-      item.nombre.toLowerCase().includes(term)
-    );
-  }, [data, search]);
-
-  const columns: ColumnDef<ActivoItem>[] = useMemo(() => [
-    {
-      accessorKey: "nia",
-      header: ({ column }) => <DataTableColumnHeader column={column} title="NIA" />,
-      cell: ({ row }) => <span className="font-mono text-right block">{row.original.nia}</span>,
-    },
-    {
-      accessorKey: "nombre",
-      header: ({ column }) => <DataTableColumnHeader column={column} title="Nombre" />,
-    },
-    {
-      accessorKey: "descripcion",
-      header: ({ column }) => <DataTableColumnHeader column={column} title="Descripción" />,
-    },
-  ], []);
-
-  const table = useReactTable({
-    data: filteredData,
-    columns,
-    state: { sorting },
-    onSortingChange: setSorting,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-  });
-
-  if (initialAssets.length === 0) {
-    return (
-      <div className="flex items-center justify-center gap-2 py-8 text-slate-500">
-        <Package className="w-5 h-5" />
-        <span>No hay activos asociados a este ambiente</span>
-      </div>
-    );
-  }
-
-  return (
-    <div>
-      <div className="mb-4">
-        <Input
-          placeholder="Buscar por NIA o nombre..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="umss-input max-w-xs"
-        />
-      </div>
-      <div className="border border-slate-300 dark:border-slate-700 rounded-lg overflow-hidden">
-        <Table className="w-full text-sm">
-          <TableHeader>
-            <TableRow className="bg-slate-100 dark:bg-slate-800/80">
-              {table.getHeaderGroups().map((headerGroup) =>
-                headerGroup.headers.map((header) => (
-                  <TableHead
-                    key={header.id}
-                    className={`font-semibold text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 ${header.column.id === "nia" ? "w-24 text-right" : ""}`}
+        return (
+          <div
+            key={dayName}
+            className="flex items-center justify-between py-2.5 px-4 border border-slate-200 dark:border-slate-800 rounded-lg bg-slate-50/50 dark:bg-slate-900/40"
+            data-pdf-row="schedule-summary"
+          >
+            <span className="font-semibold text-sm text-slate-700 dark:text-slate-300">{dayName}</span>
+            <div className="flex flex-wrap gap-1.5 justify-end max-w-[70%]">
+              {isOpen ? (
+                dayHorarios.map((h, i) => (
+                  <span
+                    key={i}
+                    className="inline-flex items-center rounded-md px-2.5 py-1 text-xs font-semibold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 dark:bg-emerald-500/20 dark:text-emerald-400 dark:border-emerald-500/30"
                   >
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(header.column.columnDef.header, header.getContext())}
-                  </TableHead>
+                    {h.apertura} - {h.cierre}
+                  </span>
                 ))
+              ) : (
+                <span className="text-xs text-slate-400 dark:text-slate-500 italic">Cerrado</span>
               )}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center text-slate-500 dark:text-slate-400">
-                  No se encontraron activos
-                </TableCell>
-              </TableRow>
-            ) : (
-              table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50" data-pdf-row="asset">
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell
-                      key={cell.id}
-                      className={`border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 ${cell.column.id === "nia" ? "text-right font-mono" : ""}`}
-                    >
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
+
+
 
 /**
  * Componente: EnvironmentReport
@@ -362,8 +216,9 @@ function AssetTableReport({ initialAssets }: { initialAssets: ActivoItem[] }) {
  */
 function EnvironmentReport({ detail }: { detail: DetailResponse }) {
   const router = useRouter();
+  const { user } = useAuth();
   const reportRef = useRef<HTMLDivElement>(null);
-  const { ambiente, horarios, activos } = detail;
+  const { ambiente, horarios } = detail;
   const superficie = ambiente.dimension.largo * ambiente.dimension.ancho;
 
   return (
@@ -397,13 +252,14 @@ function EnvironmentReport({ detail }: { detail: DetailResponse }) {
             institutionName="Universidad Mayor de San Simón"
             systemName="Sistema de Información Académica"
             generatedAt={new Date()}
+            userName={user?.name || undefined}
           />
         </div>
 
           {/* Información Principal - Página 1 */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8" data-pdf-section="card">
           {/* Datos de Identificación */}
-          <InfoCard title="1. DATOS DE IDENTIFICACIÓN" data-pdf-section="card">
+          <InfoCard title="1. DATOS DE IDENTIFICACIÓN">
             <div className="grid grid-cols-2 gap-x-4">
               <InfoRow label="Código" value={ambiente.codigo} icon={Hash} />
               <InfoRow label="Nombre" value={ambiente.nombre} />
@@ -443,7 +299,7 @@ function EnvironmentReport({ detail }: { detail: DetailResponse }) {
           </InfoCard>
 
           {/* Ubicación Física */}
-          <InfoCard title="2. UBICACIÓN FÍSICA" data-pdf-section="card">
+          <InfoCard title="2. UBICACIÓN FÍSICA">
             <div className="grid grid-cols-2 gap-x-4">
               <InfoRow label="Campus" value={ambiente.campus_nombre} icon={School} />
               <InfoRow label="Facultad" value={ambiente.facultad_nombre} icon={Building2} />
@@ -500,34 +356,11 @@ function EnvironmentReport({ detail }: { detail: DetailResponse }) {
         </InfoCard>
 
         {/* Horario de Atención */}
-        <InfoCard title="4. HORARIO DE ATENCIÓN" className="mb-8" data-pdf-section="card-table" data-pdf-break-before="true">
-          <div className="flex justify-between items-center mb-4">
-            <div className="text-sm text-slate-600 dark:text-slate-400">
-              <span className="font-medium">Período de atención:</span> {horarios.length > 0 ? `${horarios[0].periodo} minutos` : "No definido"}
-            </div>
-            <div className="flex gap-4 text-sm">
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 bg-emerald-500 rounded"></div>
-                <span className="text-slate-600 dark:text-slate-400">Disponible</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 bg-slate-100 dark:bg-slate-800/50 border border-slate-300 dark:border-slate-700 rounded"></div>
-                <span className="text-slate-600 dark:text-slate-400">Cerrado</span>
-              </div>
-            </div>
-          </div>
+        <InfoCard title="4. HORARIO DE ATENCIÓN" className="mb-8" data-pdf-section="card">
           <ScheduleTable horarios={horarios} />
         </InfoCard>
 
-        {/* Página 2: Activos - solo salto en print */}
-        <div className="hidden lg:block break-before-page" />
-        
-        <InfoCard title="5. ACTIVOS ASOCIADOS" className="mb-8" data-pdf-section="card-table" data-pdf-break-before="true">
-          <div className="mb-4 text-sm text-slate-600 dark:text-slate-400">
-            <span className="font-medium">Total de activos:</span> {activos.meta.total}
-          </div>
-          <AssetTableReport initialAssets={activos.items} />
-        </InfoCard>
+
 
         {/* Pie de página del informe - solo visible en PDF */}
         <div className="hidden report-footer">

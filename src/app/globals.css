@@ -317,6 +317,18 @@
     color: #1a1a1a !important;
     background: white !important;
   }
+  /* Forzar variables de colores claros al imprimir o exportar a PDF */
+  :root, .dark {
+    --background: #ffffff !important;
+    --foreground: #2c3e50 !important;
+    --card: #ffffff !important;
+    --card-foreground: #2c3e50 !important;
+    --border: #e5e7eb !important;
+    --muted: #f0f4f8 !important;
+    --muted-foreground: #6b7280 !important;
+    --primary: #003770 !important;
+    --secondary: #BC000C !important;
+  }
 }
 
 /* --- ANIMACIONES PARA DIALOG Y ALERT DIALOG (CSS PURO + RADIX) --- */

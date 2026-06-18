@@ -48,6 +48,46 @@ function removeDarkClasses(element: HTMLElement): void {
 }
 
 /**
+ * Aplica de forma explícita las clases print:* (como print:hidden, print:shadow-none, print:border-0)
+ * sobre los elementos del clon para que html2canvas-pro las renderice tal como si fuera papel.
+ */
+function applyPrintClasses(root: HTMLElement): void {
+  const allElements = root.querySelectorAll("*");
+  allElements.forEach((el) => {
+    if (el instanceof HTMLElement) {
+      if (el.classList.contains("print:hidden")) {
+        el.style.display = "none";
+      }
+      if (el.classList.contains("print:block")) {
+        el.style.display = "block";
+      }
+      if (el.classList.contains("print:shadow-none")) {
+        el.style.boxShadow = "none";
+      }
+      if (el.classList.contains("print:border-0")) {
+        el.style.border = "none";
+        el.style.borderWidth = "0px";
+      }
+    }
+  });
+
+  // Aplicar también al nodo raíz
+  if (root.classList.contains("print:hidden")) {
+    root.style.display = "none";
+  }
+  if (root.classList.contains("print:block")) {
+    root.style.display = "block";
+  }
+  if (root.classList.contains("print:shadow-none")) {
+    root.style.boxShadow = "none";
+  }
+  if (root.classList.contains("print:border-0")) {
+    root.style.border = "none";
+    root.style.borderWidth = "0px";
+  }
+}
+
+/**
  * Crea un elemento footer con el número de página correcto
  */
 function createFooter(pageNum: number, totalPages: number): HTMLElement {
@@ -115,6 +155,55 @@ function fixTableWidthsForPdf(root: HTMLElement): void {
  * Fix #2: usa flexbox + spacer para que el footer quede al fondo de la hoja
  * Fix #3: remueve overflow-x-auto de wrappers de tabla para evitar cortes
  */
+/**
+ * Forzar de forma explícita estilos inline claros sobre elementos del clon
+ * para evitar que hereden estilos oscuros de clases de Tailwind (como bg-card, text-slate-800, etc.)
+ * debido a que el elemento raíz html del documento principal tiene la clase .dark.
+ */
+function forceLightModeStyles(root: HTMLElement): void {
+  const allElements = [root, ...Array.from(root.querySelectorAll("*"))];
+  allElements.forEach((el) => {
+    if (el instanceof HTMLElement) {
+      // 1. Fondos
+      if (el.classList.contains("bg-card") || el.classList.contains("bg-background")) {
+        el.style.backgroundColor = "#ffffff";
+      } else if (el.classList.contains("bg-slate-100")) {
+        el.style.backgroundColor = "#f1f5f9";
+      } else if (el.classList.contains("bg-slate-50/50") || el.classList.contains("bg-slate-50")) {
+        el.style.backgroundColor = "#f8fafc";
+      }
+
+      // 2. Textos
+      if (el.classList.contains("text-card-foreground") || el.classList.contains("text-foreground")) {
+        el.style.color = "#1e293b";
+      } else if (el.classList.contains("text-slate-800") || el.classList.contains("text-slate-700")) {
+        el.style.color = "#0f172a";
+      } else if (el.classList.contains("text-slate-600") || el.classList.contains("text-slate-500")) {
+        el.style.color = "#475569";
+      } else if (el.classList.contains("text-slate-400")) {
+        el.style.color = "#94a3b8";
+      }
+
+      // 3. Bordes
+      if (
+        el.classList.contains("border-slate-200") ||
+        el.classList.contains("border-slate-300") ||
+        el.classList.contains("border-slate-700") ||
+        el.classList.contains("border-slate-800")
+      ) {
+        el.style.borderColor = "#cbd5e1";
+      }
+
+      // 4. Badges de horarios (emerald)
+      if (el.classList.contains("bg-emerald-500/10") || el.classList.contains("text-emerald-600")) {
+        el.style.backgroundColor = "#f0fdf4";
+        el.style.color = "#16a34a";
+        el.style.borderColor = "#bbf7d0";
+      }
+    }
+  });
+}
+
 function createPageElement(
   headerHtml: HTMLElement | null,
   contentElements: HTMLElement[],
@@ -139,11 +228,13 @@ function createPageElement(
     "--foreground: #2c3e50",
     "--card: #ffffff",
     "--card-foreground: #2c3e50",
-    "--border: #cbd5e1",
-    "--muted: #f1f5f9",
-    "--muted-foreground: #64748b",
+    "--border: #e5e7eb",
+    "--muted: #f0f4f8",
+    "--muted-foreground: #6b7280",
     "--primary: #003770",
+    "--primary-foreground: #ffffff",
     "--secondary: #BC000C",
+    "--secondary-foreground: #ffffff",
   ].join(";");
 
   // Asegurar que no quede ninguna clase oscura heredada en la página contenedora
@@ -183,6 +274,9 @@ function createPageElement(
   footer.style.flexShrink = "0";
   pageDiv.appendChild(footer);
 
+  // Forzar estilos claros sobre todo el elemento de la página
+  forceLightModeStyles(pageDiv);
+
   return pageDiv;
 }
 
@@ -221,15 +315,23 @@ function prepareLayout(element: HTMLElement): {
     "--foreground: #2c3e50",
     "--card: #ffffff",
     "--card-foreground: #2c3e50",
-    "--border: #cbd5e1",
-    "--muted: #f1f5f9",
-    "--muted-foreground: #64748b",
+    "--border: #e5e7eb",
+    "--muted: #f0f4f8",
+    "--muted-foreground: #6b7280",
     "--primary: #003770",
+    "--primary-foreground: #ffffff",
     "--secondary: #BC000C",
+    "--secondary-foreground: #ffffff",
   ].join(";");
 
   // Remover clases dark en el clon para forzar la visualización en modo claro en el PDF
   removeDarkClasses(clone);
+
+  // Aplicar estilos de impresión nativos definidos por clases print:*
+  applyPrintClasses(clone);
+
+  // Forzar estilos claros explícitos en el clon para la medición
+  forceLightModeStyles(clone);
 
   document.body.appendChild(clone);
 
@@ -255,12 +357,12 @@ function cleanupLayout(clone: HTMLElement): void {
  * para usar con overflow detection. Misma estructura que createPageElement
  * pero simplificado para testing.
  */
-function createTestPageShell(): HTMLDivElement {
+function createTestPageShell(heightMm: number, marginMm: number): HTMLDivElement {
   const d = document.createElement("div");
   d.style.cssText = [
     "width: 210mm",
-    "height: 277mm",
-    "padding: 10mm",
+    `height: ${heightMm}mm`,
+    `padding: ${marginMm}mm`,
     "background: #ffffff",
     "color: #2c3e50",
     "display: flex",
@@ -274,11 +376,13 @@ function createTestPageShell(): HTMLDivElement {
     "--foreground: #2c3e50",
     "--card: #ffffff",
     "--card-foreground: #2c3e50",
-    "--border: #cbd5e1",
-    "--muted: #f1f5f9",
-    "--muted-foreground: #64748b",
+    "--border: #e5e7eb",
+    "--muted: #f0f4f8",
+    "--muted-foreground: #6b7280",
     "--primary: #003770",
+    "--primary-foreground: #ffffff",
     "--secondary: #BC000C",
+    "--secondary-foreground: #ffffff",
   ].join(";");
 
   // Header placeholder (no se usa, pero ocupa espacio)
@@ -313,10 +417,14 @@ function createTestPageShell(): HTMLDivElement {
  *   a nivel de filas (data-pdf-row) repitiendo title + thead
  * - Cada página tiene espacio reservado para header y footer
  */
-function paginateSections(sections: HTMLElement[]): HTMLElement[][] {
+function paginateSections(
+  sections: HTMLElement[],
+  targetHeightMm: number,
+  marginMm: number,
+): HTMLElement[][] {
   const result: HTMLElement[][] = [];
   let currentGroup: HTMLElement[] = [];
-  let testPage = createTestPageShell();
+  let testPage = createTestPageShell(targetHeightMm, marginMm);
 
   // Encuentra el spacer dentro del test page
   const testSpacer = (): HTMLElement | null =>
@@ -329,7 +437,7 @@ function paginateSections(sections: HTMLElement[]): HTMLElement[][] {
       currentGroup = [];
     }
     testPage.remove();
-    testPage = createTestPageShell();
+    testPage = createTestPageShell(targetHeightMm, marginMm);
     document.body.appendChild(testPage);
   }
 
@@ -530,10 +638,14 @@ export async function generatePdf(options: GeneratePdfOptions): Promise<void> {
   const { clone: measureClone, headerEl, sections } = prepareLayout(element);
 
   try {
+    // Altura del elemento para que la captura llene la página exactamente
+    const printableHeight = pageFormat.height - margin * 2;
+    const elementHeight = (printableHeight * pageFormat.width) / usableWidth;
+
     // ================================================================
     // 2. Paginar: agrupar secciones en páginas
     // ================================================================
-    const pageGroups = paginateSections(sections);
+    const pageGroups = paginateSections(sections, elementHeight, margin);
 
     if (pageGroups.length === 0) {
       throw new Error("No se pudo organizar el contenido en páginas.");
@@ -543,10 +655,6 @@ export async function generatePdf(options: GeneratePdfOptions): Promise<void> {
     // 3. Construir y capturar cada página usando createPdfCapture
     // ================================================================
     const pdf = await createPdfCapture({ orientation, format, margin, scale });
-
-    // Altura del elemento para que la captura llene la página exactamente
-    const printableHeight = pageFormat.height - margin * 2;
-    const elementHeight = (printableHeight * pageFormat.width) / usableWidth;
 
     for (let pageIdx = 0; pageIdx < pageGroups.length; pageIdx++) {
       const pageEl = createPageElement(
@@ -631,6 +739,7 @@ export async function createPdfCapture(options: {
           useCORS: true,
           logging: false,
           backgroundColor: "#ffffff",
+          mediaType: "print",
         });
 
         doc.addImage(
