@@ -6,9 +6,10 @@ type Options = RequestInit & { json?: unknown };
 
 export async function apiFetch<T>(path: string, opts: Options = {}): Promise <T> {
     const { json, headers, ...rest } = opts;
-
+    const isAuthPath = path.startsWith("/auth/");
     const res = await fetch(`${API_BASE}${path}`, {
         credentials: "include",
+        ...(isAuthPath ? { cache: "no-store" } : {}),
         ...rest,
         headers: {
             'Content-Type': 'application/json',

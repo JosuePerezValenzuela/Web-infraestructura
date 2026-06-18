@@ -82,10 +82,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const silentCheckSession = async () => {
+    try {
+      const data = await apiFetch<{ authenticated: boolean; user: AuthUser }>("/auth/me");
+      if (data.authenticated && data.user) {
+        setUser(data.user);
+        setAuthenticated(true);
+      } else {
+        setUser(null);
+        setAuthenticated(false);
+      }
+    } catch (error) {
+      setUser(null);
+      setAuthenticated(false);
+    }
+  };
+
   // Validar la sesión una única vez cuando la app se monta en el cliente
   useEffect(() => {
     void checkSession();
   }, []);
+
+  // Mantener la sesión activa (heartbeat) y refrescar tokens en el BFF periódicamente
+  useEffect(() => {
+    if (!authenticated) return;
+
+    const interval = setInterval(() => {
+      void silentCheckSession();
+    }, 4 * 60 * 1000); // Cada 4 minutos
+
+    return () => clearInterval(interval);
+  }, [authenticated]);
 
   // Route Guard a nivel de cliente para proteger rutas en /dashboard
   useEffect(() => {
